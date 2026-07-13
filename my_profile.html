@@ -3,14 +3,13 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>김경찬 | Software Developer</title>
+    <title>김경찬 | About</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        // Tailwind 다크모드 설정 활성화 및 초기 테마 로드
         tailwind.config = {
             darkMode: 'class',
+            theme: { extend: { colors: { primary: '#3b82f6' } } }
         }
-        // 페이지 로드 전 로컬스토리지 기반 다크모드 상태 동기화 (깜빡임 방지)
         if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         } else {
@@ -18,352 +17,173 @@
         }
     </script>
     <style>
-        /* 스크롤 감지 이전 상태 (수면 아래에 숨김 처리) */
-        .reveal {
-            opacity: 0;
-            transform: translateY(80px);
-            transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-            will-change: opacity, transform;
-        }
-
-        /* 스크롤 감지 후 상태 (완전한 등장) */
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* 커스텀 스크롤바 디자인 */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        .dark ::-webkit-scrollbar-thumb {
-            background: #475569;
-        }
+        .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background-color: #475569; }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-800 dark:bg-slate-900 dark:text-slate-100 leading-relaxed font-sans pt-16 transition-colors duration-300">
+<body class="bg-gray-50 text-gray-800 dark:bg-slate-900 dark:text-slate-200 transition-colors duration-300 font-sans leading-loose pt-20">
 
-    <!-- 스크롤 진행률 상단 바 -->
-    <div id="scrollProgressBar" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 z-50 w-0 transition-all duration-100"></div>
-
-    <!-- 상단 고정 네비게이션 바 -->
-    <nav class="fixed top-0 left-0 right-0 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-gray-100 dark:border-slate-800 z-40 transition-all duration-300">
-        <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-            <!-- 로고 / 홈 링크 -->
-            <a href="my_profile.html" class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 hover:text-blue-600 dark:hover:text-blue-400 transition">
-                <span class="text-blue-600 dark:text-blue-400">KC</span> Portfolio
-            </a>
-
-            <!-- 데스크탑 메뉴 링크 (현재 페이지 '소개' 활성화 표시) -->
-            <div class="hidden md:flex items-center gap-6 text-sm font-medium">
-                <a href="my_profile.html" class="text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400 pb-1">소개 (About)</a>
-                <a href="projects.html" class="text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white transition pb-1">프로젝트 (Projects)</a>
-                <a href="skills.html" class="text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white transition pb-1">기술 & 인프라</a>
-                <a href="values.html" class="text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white transition pb-1">가치관 (Values)</a>
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 top-0 transition-all duration-300 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="my_profile.html" class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">Kyungchan<span class="text-blue-600">.dev</span></a>
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium">
+                <a href="my_profile.html" class="text-blue-600 transition-colors">About</a>
+                <a href="projects.html" class="hover:text-blue-600 transition-colors">Projects</a>
+                <a href="skills.html" class="hover:text-blue-600 transition-colors">Skills</a>
+                <a href="values.html" class="hover:text-blue-600 transition-colors">Roadmap</a>
             </div>
-
-            <!-- 우측 액션 도구 (다크모드 토글 & 모바일 햄버거) -->
-            <div class="flex items-center gap-4">
-                <!-- 다크모드 스위치 버튼 -->
-                <button id="themeToggleBtn" class="p-2 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition" aria-label="테마 전환">
-                    <!-- 해 아이콘 -->
-                    <svg id="sunIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
-                    </svg>
-                    <!-- 달 아이콘 -->
-                    <svg id="moonIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                    </svg>
-                </button>
-
-                <!-- 모바일 메뉴 버튼 (햄버거) -->
-                <button id="menuBtn" class="md:hidden p-2 text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white focus:outline-none" aria-label="메뉴 열기">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path id="menuIcon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-
-        <!-- 모바일 드롭다운 메뉴 -->
-        <div id="mobileMenu" class="hidden md:hidden bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800 px-6 py-4 space-y-3 shadow-lg">
-            <a href="my_profile.html" class="block text-sm font-semibold text-blue-600 dark:text-blue-400">소개 (About)</a>
-            <a href="projects.html" class="block text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white">프로젝트 (Projects)</a>
-            <a href="skills.html" class="block text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white">기술 & 인프라</a>
-            <a href="values.html" class="block text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white">가치관 (Values)</a>
+            <button id="themeToggle" class="p-2 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition">
+                <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            </button>
         </div>
     </nav>
 
-    <div class="max-w-4xl mx-auto p-6 md:p-12">
-        
-        <!-- Header Section (첫 화면이므로 바로 로딩) -->
-        <header class="mb-16 border-b border-gray-200 dark:border-slate-800 pb-8 pt-8">
-            <h1 class="text-5xl font-extrabold text-gray-900 dark:text-white tracking-tight">김경찬(98년 생)</h1>
-            <p class="text-2xl text-blue-600 dark:text-blue-400 font-semibold mt-3">Software Developer</p>
-            <div class="mt-4">
-                <p class="text-gray-600 dark:text-slate-300 text-lg">
-                    "프레임워크의 사용을 넘어, 시스템의 동작 원리를 탐구하는 개발자"
-                </p>
-                <p class="text-blue-500 dark:text-blue-400 font-medium mt-3 text-sm flex items-center gap-1">
-                    ☕ 커피챗과 가벼운 기술 스몰토크를 언제나 환영합니다!
-                </p>
+    <!-- Header / About Section -->
+    <section class="py-20 px-6 max-w-6xl mx-auto min-h-[70vh] flex flex-col justify-center reveal active">
+        <div class="max-w-4xl">
+            <!-- 시선을 끄는 라이브 뱃지 디자인 -->
+            <div class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 text-sm font-bold mb-6 border border-blue-100 dark:border-blue-800/50 shadow-sm">
+                <span class="relative flex h-2.5 w-2.5">
+                  <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                  <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-blue-500"></span>
+                </span>
+                Software Developer
             </div>
-            <div class="flex flex-wrap gap-4 mt-6 text-sm text-gray-600 dark:text-slate-400">
-                <a href="mailto:timelinear36017@gmail.com" class="hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center gap-1">📧 timelinear36017@gmail.com</a>
-                <a href="https://github.com/TimeLinear/ai-coding-agent" target="_blank" class="hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center gap-1">💻 GitHub</a>
-                <a href="https://velog.io/@tlinear36017/posts" target="_blank" class="hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center gap-1">📝 Blog</a>
-            </div>
-            <button id="contactBtn" class="mt-8 bg-blue-600 dark:bg-blue-500 text-white px-8 py-3 rounded-full hover:bg-blue-700 dark:hover:bg-blue-600 transition shadow-lg font-medium">인사 나누기 👋</button>
-        </header>
-
-        <!-- Summary Section -->
-        <section class="mb-16 reveal">
-            <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 dark:border-blue-500 pl-4 text-gray-900 dark:text-white">Professional Summary</h2>
-            <div class="bg-white dark:bg-slate-800 p-8 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700">
-                <p class="text-gray-700 dark:text-slate-200">
-                    호기심을 바탕으로 기술의 이면을 탐구하고, 코드를 통해 세상을 편리하게 만드는 가치를 창출합니다. Java와 Spring Framework를 기반으로 효율적인 로직을 구현하는 데 강점이 있으며, 최근에는 C, C#을 거쳐 다양한 언어적 패러다임을 흡수하고 있습니다.
-                </p>
-            </div>
-        </section>
-
-        <!-- Tech Stack Section (핵심 요약판) -->
-        <section class="mb-16 reveal">
-            <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 dark:border-blue-500 pl-4 text-gray-900 dark:text-white">Tech Stack & Infrastructure</h2>
-            <div class="grid md:grid-cols-2 gap-6">
-                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 hover:shadow-md transition">
-                    <h3 class="font-bold mb-4 text-blue-600 dark:text-blue-400 flex items-center gap-2">🛠 Languages & Frameworks</h3>
-                    <ul class="space-y-3 text-sm text-gray-700 dark:text-slate-200">
-                        <li class="flex items-start gap-2">
-                            <span class="font-bold min-w-[60px] text-gray-900 dark:text-white">Core:</span> 
-                            <span>Java, Spring Framework, C, C#</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="font-bold min-w-[60px] text-gray-900 dark:text-white">Sub:</span> 
-                            <span>React, SQL, Python, Node.js</span>
-                        </li>
-                        <li class="flex items-start gap-2">
-                            <span class="font-bold min-w-[60px] text-gray-900 dark:text-white">Exploring:</span> 
-                            <span class="bg-blue-50 dark:bg-slate-700 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded text-xs font-semibold">Rust</span>
-                        </li>
-                    </ul>
-                </div>
-                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 hover:shadow-md transition">
-                    <h3 class="font-bold mb-4 text-blue-600 dark:text-blue-400 flex items-center gap-2">☁️ Tools & Architecture</h3>
-                    <ul class="space-y-2 text-sm text-gray-700 dark:text-slate-200 list-disc list-inside">
-                        <li>Git, GitHub (버전 관리 및 협업)</li>
-                        <li>Docker</li>
-                        <li><strong>Home Server 운영:</strong> 포트 포워딩, SSL 인증서 발급, Custom Domain, Tailscale 네트워크 구성 등</li>
-                    </ul>
-                </div>
-            </div>
-            <div class="mt-4 text-right">
-                <a href="skills.html" class="text-blue-600 dark:text-blue-400 font-semibold text-sm hover:underline">상세 인프라 기술 보러가기 &rarr;</a>
-            </div>
-        </section>
-
-        <!-- Key Projects Section (요약판) -->
-        <section class="mb-16 reveal">
-            <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 dark:border-blue-500 pl-4 text-gray-900 dark:text-white">Key Projects & Experience</h2>
-            <div class="space-y-6">
-                <div class="bg-white dark:bg-slate-800 p-6 rounded-xl shadow-sm border border-gray-100 dark:border-slate-700 hover:shadow-md transition">
-                    <div class="flex justify-between items-start flex-wrap gap-2">
-                        <h3 class="text-xl font-bold text-gray-900 dark:text-white">🤖 개인형 코딩 에이전트 프로젝트</h3>
-                        <span class="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-2 py-1 rounded text-xs font-semibold">진행 중</span>
-                    </div>
-                    <p class="text-sm text-blue-600 dark:text-blue-400 font-medium mb-4 mt-1">개인 프로젝트 | 2026.06.19 ~ 현재</p>
-                    <p class="text-gray-700 dark:text-slate-300 text-sm mb-4">
-                        LLM(Gemini API)을 활용해 소스 코드 AST 파싱(Tree-sitter) 및 병목 현상을 진단하고 자동 리팩토링을 수행하는 고성능 개발 보조 에이전트입니다.
-                    </p>
-                    <a href="projects.html" class="text-blue-600 dark:text-blue-400 font-semibold text-sm hover:underline">전체 프로젝트 보기 (3건) &rarr;</a>
-                </div>
-            </div>
-        </section>
-
-        <!-- Guestbook Section (도전 아이디어: 로컬스토리지 방명록) -->
-        <section class="mb-16 reveal bg-white dark:bg-slate-800 p-8 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm">
-            <h2 class="text-2xl font-bold mb-2 text-gray-900 dark:text-white flex items-center gap-2">
-                ✍️ 방명록 (Guestbook)
-            </h2>
-            <p class="text-sm text-gray-500 dark:text-slate-400 mb-6">방문해주신 흔적과 따뜻한 한마디를 남겨주세요. (브라우저 로컬 스토리지에 안전하게 보관됩니다)</p>
             
-            <!-- 작성 폼 -->
-            <form id="guestbookForm" class="space-y-4 mb-8">
-                <div class="grid grid-cols-2 gap-4">
-                    <input type="text" id="gbName" required placeholder="작성자 이름" class="p-3 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition w-full">
-                    <input type="password" id="gbPassword" required placeholder="비밀번호 (삭제용)" class="p-3 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition w-full">
-                </div>
-                <textarea id="gbMessage" required rows="3" placeholder="경찬님에게 전할 응원 메시지를 남겨주세요!" class="p-3 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-200 dark:border-slate-700 text-sm focus:ring-2 focus:ring-blue-500 outline-none transition w-full resize-none"></textarea>
-                <div class="text-right">
-                    <button type="submit" class="bg-blue-600 dark:bg-blue-500 hover:bg-blue-700 dark:hover:bg-blue-600 text-white px-6 py-2.5 rounded-xl text-sm font-semibold transition shadow-md">
-                        메시지 등록 🚀
-                    </button>
-                </div>
-            </form>
-
-            <!-- 방명록 리스트 -->
-            <div id="guestbookList" class="space-y-4 max-h-[350px] overflow-y-auto pr-2">
-                <!-- 리스트 렌더링 영역 -->
-                <p class="text-center text-gray-400 dark:text-slate-500 py-6 text-sm">첫 번째 따뜻한 한마디를 남겨주세요!</p>
-            </div>
-        </section>
-        
-        <footer class="mt-20 border-t border-gray-200 dark:border-slate-800 pt-8 pb-12 text-center text-sm text-gray-500 dark:text-slate-400">
-            <p>© 2026 Kim Kyung-chan. All rights reserved.</p>
-        </footer>
-    </div>
-
-    <!-- 팝업 모달 -->
-    <div id="popup" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-4 backdrop-blur-sm z-50">
-        <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-2xl max-w-sm w-full transform transition-all border border-gray-100 dark:border-slate-700">
-            <div class="flex items-center gap-3 mb-4">
-                <span class="text-2xl">☕</span>
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white">가벼운 인사도 좋아요!</h3>
-            </div>
-            <p class="text-gray-600 dark:text-slate-300 mb-8 leading-relaxed text-sm">
-                개발 관련 고민, 팀 프로젝트 빌딩, 혹은 가벼운 커피챗 등 어떤 이야기든 환영합니다. 함께 재밌게 코딩할 수 있는 좋은 인연이 되었으면 좋겠습니다!<br><br>
-                <a href="mailto:timelinear36017@gmail.com" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">timelinear36017@gmail.com</a> 이나 메타모스트<br><b>김경찬[구미_3반]</b>으로 편하게 말 걸어주세요.
+            <!-- 대제목: 핵심 철학 강조 (그라데이션 효과) -->
+            <h1 class="text-4xl md:text-5xl lg:text-7xl font-extrabold text-gray-900 dark:text-white leading-[1.15] tracking-tight mb-6">
+                시스템의 <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-500">큰 그림</span>을 그리고,<br>
+                견고한 <span class="text-transparent bg-clip-text bg-gradient-to-r from-indigo-500 to-cyan-500">모듈</span>로 조립합니다.
+            </h1>
+            
+            <!-- 소제목: 인삿말과 이름 분리 -->
+            <p class="text-lg md:text-xl text-gray-600 dark:text-slate-400 font-medium mb-12 max-w-2xl leading-relaxed">
+                안녕하세요. 문제 해결의 본질을 탐구하고, 유연하게 확장 가능한 아키텍처를 설계하는 <strong class="text-gray-900 dark:text-white">개발자 김경찬</strong>입니다.
             </p>
-            <button id="closeBtn" class="w-full bg-gray-100 dark:bg-slate-700 text-gray-800 dark:text-slate-200 py-3 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-slate-600 transition">닫기</button>
+            
+            <div class="grid md:grid-cols-2 gap-8 text-gray-600 dark:text-slate-400">
+                <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700">
+                    <div class="text-3xl mb-4">🛠️</div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">폭넓은 언어 스펙트럼</h3>
+                    <p class="text-sm leading-relaxed">C언어로 시작해 C++, Java, Python, C# 등 다양한 환경을 경험했습니다. 특정 스택에 얽매이기보다 당면한 문제 해결에 가장 적합한 도구를 선택하고 학습하는 데 주저함이 없습니다.</p>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700">
+                    <div class="text-3xl mb-4">🧩</div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">레거시와 모던의 조화</h3>
+                    <p class="text-sm leading-relaxed">오래된 기술을 다루는 데 거부감이 없습니다. 기존 시스템의 근본적인 워크플로우를 분석하고, 이를 모던하고 확장 가능한 구조로 점진적으로 개선하는 과정을 즐깁니다.</p>
+                </div>
+                <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-sm border border-gray-100 dark:border-slate-700 md:col-span-2">
+                    <div class="text-3xl mb-4">🤝</div>
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-3">구조화된 협업</h3>
+                    <p class="text-sm leading-relaxed">코드를 독립적인 모듈로 나누어 복잡성을 낮추듯, 협업 시에도 문제를 명확히 구조화하여 팀원들과 소통합니다. 기획자와의 소통부터 코드 리뷰까지 효율적인 흐름을 만듭니다.</p>
+                </div>
+            </div>
         </div>
-    </div>
+    </section>
+
+    <!-- Guestbook Section -->
+    <section class="py-20 px-6 bg-white dark:bg-slate-800/50 reveal">
+        <div class="max-w-4xl mx-auto">
+            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-8 flex items-center">
+                <span class="bg-blue-100 text-blue-600 p-2 rounded-lg mr-4">📝</span> Guestbook
+            </h2>
+            <div class="bg-gray-50 dark:bg-slate-800 p-8 rounded-2xl border border-gray-200 dark:border-slate-700 shadow-sm mb-12">
+                <form id="guestbookForm" class="space-y-6">
+                    <div class="grid grid-cols-2 gap-6">
+                        <input type="text" id="gbName" placeholder="이름" required class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white">
+                        <input type="password" id="gbPassword" placeholder="비밀번호 (삭제용)" required class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white">
+                    </div>
+                    <textarea id="gbMessage" rows="3" placeholder="남기고 싶은 말을 자유롭게 적어주세요!" required class="w-full px-4 py-3 bg-white dark:bg-slate-900 border border-gray-300 dark:border-slate-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:outline-none dark:text-white resize-none"></textarea>
+                    <button type="submit" class="w-full bg-blue-600 hover:bg-blue-700 text-white font-bold py-3 px-6 rounded-xl transition duration-200">방명록 남기기</button>
+                </form>
+            </div>
+            <div id="guestbookList" class="space-y-6">
+                <!-- Javascript로 렌더링 -->
+            </div>
+        </div>
+    </section>
 
     <script>
-        // --- 1. 테마 스위치 (다크/라이트모드) ---
-        const themeToggleBtn = document.getElementById('themeToggleBtn');
-        const sunIcon = document.getElementById('sunIcon');
-        const moonIcon = document.getElementById('moonIcon');
-
-        function updateThemeIcons() {
-            if (document.documentElement.classList.contains('dark')) {
-                sunIcon.classList.remove('hidden');
-                moonIcon.classList.add('hidden');
-            } else {
-                sunIcon.classList.add('hidden');
-                moonIcon.classList.remove('hidden');
-            }
-        }
-
-        updateThemeIcons(); // 초기 로딩 시 올바른 아이콘 표시
-
-        themeToggleBtn.addEventListener('click', () => {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('theme', 'light');
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
-            }
-            updateThemeIcons();
+        // Theme Toggle
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
         });
 
-        // --- 2. 팝업 & 모바일 메뉴 제어 ---
-        const contactBtn = document.getElementById('contactBtn');
-        const popup = document.getElementById('popup');
-        const closeBtn = document.getElementById('closeBtn');
-        const menuBtn = document.getElementById('menuBtn');
-        const mobileMenu = document.getElementById('mobileMenu');
-        const menuIcon = document.getElementById('menuIcon');
+        // Scroll Animation
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            revealElements.forEach(el => {
+                if (el.getBoundingClientRect().top < windowHeight - 50) el.classList.add('active');
+            });
+        };
+        window.addEventListener('scroll', revealOnScroll);
 
-        contactBtn.addEventListener('click', () => popup.classList.remove('hidden'));
-        popup.addEventListener('click', (e) => { if (e.target === popup) popup.classList.add('hidden'); });
-        closeBtn.addEventListener('click', () => popup.classList.add('hidden'));
-
-        menuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-            if (mobileMenu.classList.contains('hidden')) {
-                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
-            } else {
-                menuIcon.setAttribute('d', 'M6 18L18 6M6 6l12 12');
-            }
-        });
-
-        // --- 3. 스크롤 진행률 & 수면 위 애니메이션 ---
-        const scrollProgressBar = document.getElementById('scrollProgressBar');
-        
-        window.addEventListener('scroll', () => {
-            const scrollTop = window.scrollY || document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const scrollPercent = (scrollTop / scrollHeight) * 100;
-            scrollProgressBar.style.width = scrollPercent + '%';
-        });
-
+        // Guestbook Logic
         document.addEventListener('DOMContentLoaded', () => {
-            const revealElements = document.querySelectorAll('.reveal');
-            const revealOnScroll = new IntersectionObserver((entries, observer) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, { rootMargin: '0px 0px -50px 0px', threshold: 0.1 });
-
-            revealElements.forEach(element => revealOnScroll.observe(element));
-            renderGuestbook(); // 방명록 렌더링
+            renderGuestbook();
         });
 
-        // --- 4. 방명록 핵심 비즈니스 로직 (LocalStorage) ---
-        const gbForm = document.getElementById('guestbookForm');
-        const gbList = document.getElementById('guestbookList');
-
-        gbForm.addEventListener('submit', (e) => {
+        document.getElementById('guestbookForm').addEventListener('submit', function(e) {
             e.preventDefault();
             const name = document.getElementById('gbName').value.trim();
-            const password = document.getElementById('gbPassword').value;
+            const password = document.getElementById('gbPassword').value.trim();
             const message = document.getElementById('gbMessage').value.trim();
 
-            const messages = JSON.parse(localStorage.getItem('guestbook') || '[]');
+            if (!name || !password || !message) return;
+
             const newMessage = {
-                id: Date.now(),
-                name,
-                password, // 데모용 간단 보안
-                message,
-                date: new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit' })
+                id: Date.now(), name, password, message,
+                date: new Date().toLocaleDateString('ko-KR', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' })
             };
 
+            const messages = JSON.parse(localStorage.getItem('guestbook') || '[]');
             messages.unshift(newMessage);
             localStorage.setItem('guestbook', JSON.stringify(messages));
-            gbForm.reset();
+
+            this.reset();
             renderGuestbook();
         });
 
         function renderGuestbook() {
             const messages = JSON.parse(localStorage.getItem('guestbook') || '[]');
-            if (messages.length === 0) {
-                gbList.innerHTML = `<p class="text-center text-gray-400 dark:text-slate-500 py-6 text-sm">첫 번째 따뜻한 한마디를 남겨주세요!</p>`;
+            const listElement = document.getElementById('guestbookList');
+            
+            if(messages.length === 0) {
+                listElement.innerHTML = '<p class="text-center text-gray-500 py-8">아직 작성된 방명록이 없습니다. 첫 번째로 인사를 남겨주세요!</p>';
                 return;
             }
 
-            gbList.innerHTML = messages.map(msg => `
-                <div class="p-4 rounded-xl bg-gray-50 dark:bg-slate-900 border border-gray-100 dark:border-slate-850 flex flex-col justify-between gap-2 shadow-sm">
-                    <div class="flex justify-between items-center">
-                        <span class="font-bold text-gray-800 dark:text-slate-200 text-sm">${escapeHtml(msg.name)}</span>
-                        <div class="flex items-center gap-3">
-                            <span class="text-xs text-gray-400 dark:text-slate-500">${msg.date}</span>
-                            <button onclick="deleteMessage(${msg.id})" class="text-xs text-red-500 hover:underline">삭제</button>
+            listElement.innerHTML = messages.map(msg => `
+                <div class="p-6 bg-white dark:bg-slate-800 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm relative group">
+                    <div class="flex justify-between items-center mb-3">
+                        <span class="font-bold text-gray-900 dark:text-white">${escapeHtml(msg.name)}</span>
+                        <div class="flex items-center gap-4">
+                            <span class="text-xs text-gray-400">${msg.date}</span>
+                            <button onclick="deleteMessage(${msg.id})" class="text-xs text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">삭제</button>
                         </div>
                     </div>
-                    <p class="text-sm text-gray-600 dark:text-slate-300 break-all whitespace-pre-line">${escapeHtml(msg.message)}</p>
+                    <p class="text-sm text-gray-600 dark:text-slate-300 break-all">${escapeHtml(msg.message)}</p>
                 </div>
             `).join('');
         }
 
         function deleteMessage(id) {
-            const password = prompt('비밀번호를 입력하세요:');
+            const password = prompt('작성 시 입력한 비밀번호를 입력하세요:');
             if (!password) return;
 
             let messages = JSON.parse(localStorage.getItem('guestbook') || '[]');
-            const msg = messages.find(m => m.id === id);
+            const msgIndex = messages.findIndex(m => m.id === id);
 
-            if (msg && msg.password === password) {
-                messages = messages.filter(m => m.id !== id);
+            if (msgIndex > -1 && messages[msgIndex].password === password) {
+                messages.splice(msgIndex, 1);
                 localStorage.setItem('guestbook', JSON.stringify(messages));
                 renderGuestbook();
             } else {
@@ -372,7 +192,7 @@
         }
 
         function escapeHtml(str) {
-            return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
+            return str.replace(/[&<>"']/g, m => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'}[m]));
         }
     </script>
 </body>

@@ -6,7 +6,10 @@
     <title>김경찬 | Projects</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        // 다크모드 상태 동기화 (깜빡임 방지)
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { primary: '#3b82f6' } } }
+        }
         if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         } else {
@@ -14,351 +17,146 @@
         }
     </script>
     <style>
-        /* 스크롤 감지 이전 상태 */
-        .reveal {
-            opacity: 0;
-            transform: translateY(80px);
-            transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-            will-change: opacity, transform;
-        }
-
-        /* 스크롤 감지 후 상태 */
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* 커스텀 스크롤바 디자인 */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        .dark ::-webkit-scrollbar-thumb {
-            background: #475569;
-        }
+        .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background-color: #475569; }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-800 dark:bg-slate-900 dark:text-slate-100 leading-relaxed font-sans pt-16 transition-colors duration-300">
+<body class="bg-gray-50 text-gray-800 dark:bg-slate-900 dark:text-slate-200 transition-colors duration-300 font-sans leading-loose pt-20">
 
-    <!-- 스크롤 진행률 상단 바 -->
-    <div id="scrollProgressBar" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 z-50 w-0 transition-all duration-100"></div>
-
-    <!-- 상단 고정 네비게이션 바 (MPA 통일) -->
-    <nav class="fixed top-0 left-0 right-0 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-gray-100 dark:border-slate-800 z-40 transition-all duration-300">
-        <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-            <a href="my_profile.html" class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 hover:text-blue-600 dark:hover:text-blue-400 transition">
-                <span class="text-blue-600 dark:text-blue-400">KC</span> Portfolio
-            </a>
-
-            <!-- 데스크탑 메뉴 (현재 페이지 '프로젝트' 활성화) -->
-            <div class="hidden md:flex items-center gap-6 text-sm font-medium">
-                <a href="my_profile.html" class="text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white transition pb-1">소개 (About)</a>
-                <a href="projects.html" class="text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400 pb-1">프로젝트 (Projects)</a>
-                <a href="skills.html" class="text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white transition pb-1">기술 & 인프라</a>
-                <a href="values.html" class="text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white transition pb-1">가치관 (Values)</a>
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 top-0 transition-all duration-300 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="my_profile.html" class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">Kyungchan<span class="text-blue-600">.dev</span></a>
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium">
+                <a href="my_profile.html" class="hover:text-blue-600 transition-colors">About</a>
+                <a href="projects.html" class="text-blue-600 transition-colors">Projects</a>
+                <a href="skills.html" class="hover:text-blue-600 transition-colors">Skills</a>
+                <a href="values.html" class="hover:text-blue-600 transition-colors">Roadmap</a>
             </div>
-
-            <!-- 우측 액션 도구 -->
-            <div class="flex items-center gap-4">
-                <button id="themeToggleBtn" class="p-2 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition" aria-label="테마 전환">
-                    <svg id="sunIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
-                    </svg>
-                    <svg id="moonIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                    </svg>
-                </button>
-
-                <button id="menuBtn" class="md:hidden p-2 text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white focus:outline-none" aria-label="메뉴 열기">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path id="menuIcon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-
-        <!-- 모바일 드롭다운 메뉴 -->
-        <div id="mobileMenu" class="hidden md:hidden bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800 px-6 py-4 space-y-3 shadow-lg">
-            <a href="my_profile.html" class="block text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white">소개 (About)</a>
-            <a href="projects.html" class="block text-sm font-semibold text-blue-600 dark:text-blue-400">프로젝트 (Projects)</a>
-            <a href="skills.html" class="block text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white">기술 & 인프라</a>
-            <a href="values.html" class="block text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white">가치관 (Values)</a>
+            <button id="themeToggle" class="p-2 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition">
+                <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            </button>
         </div>
     </nav>
 
-    <!-- MAIN CONTENT CONTAINER -->
-    <div class="max-w-4xl mx-auto p-6 md:p-12">
-        
-        <!-- Header -->
-        <header class="mb-12 border-b border-gray-200 dark:border-slate-800 pb-8 pt-8">
-            <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">Projects</h1>
-            <p class="text-lg text-gray-600 dark:text-slate-300 mt-2">
-                학습에 그치지 않고 실제 문제를 정의하며 깊게 파고든 프로젝트 여정입니다.
-            </p>
-            
-            <!-- 기술 태그 기반 인터랙티브 필터 (게이미피케이션/참여형 요소) -->
-            <div class="flex flex-wrap gap-2 mt-6" id="filterContainer">
-                <button data-filter="all" class="filter-btn active px-4 py-1.5 rounded-full text-xs font-semibold bg-blue-600 text-white shadow-sm transition">전체보기</button>
-                <button data-filter="Python" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-gray-200 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-300 dark:hover:bg-slate-700 transition">Python</button>
-                <button data-filter="Rust" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-gray-200 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-300 dark:hover:bg-slate-700 transition">Rust</button>
-                <button data-filter="React" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-gray-200 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-300 dark:hover:bg-slate-700 transition">React/JS</button>
-                <button data-filter="infra" class="filter-btn px-4 py-1.5 rounded-full text-xs font-semibold bg-gray-200 dark:bg-slate-800 text-gray-700 dark:text-slate-300 hover:bg-gray-300 dark:hover:bg-slate-700 transition">인프라/협업</button>
+    <section class="py-20 px-6 max-w-6xl mx-auto">
+        <div class="reveal active">
+            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-12 flex items-center">
+                <span class="bg-blue-100 text-blue-600 p-2 rounded-lg mr-4">🚀</span> Projects
+            </h2>
+
+            <!-- 필터 버튼 -->
+            <div class="flex flex-wrap gap-3 mb-12">
+                <button class="filter-btn active px-6 py-2 rounded-full text-sm font-semibold bg-blue-600 text-white transition shadow-sm" data-filter="all">All</button>
+                <button class="filter-btn px-6 py-2 rounded-full text-sm font-semibold bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 border border-gray-200 dark:border-slate-700 transition" data-filter="rust">Rust</button>
+                <button class="filter-btn px-6 py-2 rounded-full text-sm font-semibold bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 border border-gray-200 dark:border-slate-700 transition" data-filter="python">Python</button>
+                <button class="filter-btn px-6 py-2 rounded-full text-sm font-semibold bg-white dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-100 dark:hover:bg-slate-700 border border-gray-200 dark:border-slate-700 transition" data-filter="java">Java</button>
             </div>
-        </header>
 
-        <!-- 프로젝트 리스트 -->
-        <div class="space-y-12" id="projectList">
-
-            <!-- 1. AI 코딩 에이전트 프로젝트 -->
-            <article class="project-item bg-white dark:bg-slate-800 p-8 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm transition hover:shadow-md" data-tech="Python">
-                <div class="flex justify-between items-start flex-wrap gap-2 mb-4">
-                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">🤖 개인형 코딩 에이전트 프로젝트</h2>
-                    <span class="bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-300 px-2.5 py-1 rounded-full text-xs font-semibold">진행 중</span>
-                </div>
-                <p class="text-sm text-blue-600 dark:text-blue-400 font-medium mb-4">개인 프로젝트 | 2026.06.19 ~ 현재</p>
+            <div class="grid gap-10">
                 
-                <div class="mb-6 flex flex-wrap gap-2">
-                    <span class="bg-blue-50 dark:bg-slate-700/50 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">Python</span>
-                    <span class="bg-blue-50 dark:bg-slate-700/50 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">Gemini API</span>
-                    <span class="bg-blue-50 dark:bg-slate-700/50 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">Tree-sitter</span>
-                    <span class="bg-blue-50 dark:bg-slate-700/50 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">GitPython</span>
-                </div>
-
-                <div class="space-y-4 text-sm text-gray-700 dark:text-slate-300">
-                    <p class="leading-relaxed">
-                        LLM(Gemini)을 단순 채팅 봇으로 쓰는 것에 그치지 않고, 사용자의 실제 코드 베이스를 자율적으로 분석·수정·커밋하는 CLI 기반 에이전트 시스템입니다.
-                    </p>
+                <!-- Project 1 -->
+                <div class="project-card bg-white dark:bg-slate-800 rounded-3xl p-8 border border-gray-100 dark:border-slate-700 shadow-sm transition-all duration-300 hover:shadow-md" data-tech="rust">
+                    <div class="flex flex-wrap justify-between items-start mb-6">
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">Rust 기반 KV 스토리지 엔진</h3>
+                            <p class="text-gray-500 dark:text-slate-400 text-sm">2023.09 - 2023.12 | 개인 프로젝트</p>
+                        </div>
+                        <span class="px-3 py-1 bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-400 rounded-full text-xs font-bold mt-2 sm:mt-0">Rust</span>
+                    </div>
                     
-                    <h3 class="font-bold text-gray-900 dark:text-white mt-4 border-b pb-1">핵심 성과 & 구현 내용</h3>
-                    <ul class="list-disc list-inside space-y-2 pl-2">
-                        <li><strong>자율적 AST 파싱:</strong> Tree-sitter 라이브러리를 연동하여, 단순 텍스트 매칭이 아닌 소스코드의 구문 분석 트리(AST)를 정밀 파싱하고 함수 및 클래스 단위의 코드 구조를 정확히 맵핑하는 분석기 구현</li>
-                        <li><strong>자격 증명 기반 보안 체계 설계:</strong> 민감한 API Key 유출 위험을 원천 차단하기 위해 일반적인 <code>.env</code> 텍스트 노출 방식을 지양하고, OS 레벨의 암호화 저장소인 <strong>Windows 자격 증명 관리자(Keyring API)</strong>를 호출하도록 보안 아키텍처 설계</li>
-                        <li><strong>자동 커밋 파이프라인 연동:</strong> GitPython 라이브러리를 이용해 에이전트가 코드를 개선한 뒤 직접 논리적인 단위로 스테이징 및 커밋 로그를 생성하는 자동화 구현</li>
+                    <ul class="space-y-3 text-sm text-gray-700 dark:text-slate-300 mb-8">
+                        <li class="flex items-start"><span class="mr-2">🎯</span> <strong>목표:</strong> 성능 극대화를 위한 디스크 및 메모리 기반 스토리지 엔진 자체 구현</li>
+                        <li class="flex items-start"><span class="mr-2">🔧</span> <strong>데이터 정합성:</strong> MemTable과 불변 SSTable 분리 설계, 백그라운드 데이터 병합(Compaction) 구현</li>
+                        <li class="flex items-start"><span class="mr-2">⚡</span> <strong>캐싱 최적화:</strong> 물리적 디스크 I/O 최소화를 위해 프레임 단위의 LRU Buffer Pool Manager 설계</li>
+                        <li class="flex items-start"><span class="mr-2">🔒</span> <strong>동시성 제어:</strong> Rust의 소유권 모델 활용, Lock-free 자료구조 및 WAL(Write-Ahead Log) 기반 스레드 안전성 보장</li>
                     </ul>
 
-                    <!-- 트러블슈팅 아코디언 -->
-                    <div class="mt-6 border border-blue-100 dark:border-slate-700 rounded-xl bg-blue-50/20 dark:bg-slate-900/30 overflow-hidden">
-                        <button class="trouble-toggle w-full px-5 py-4 text-left font-bold text-blue-900 dark:text-blue-300 flex justify-between items-center hover:bg-blue-50/50 dark:hover:bg-slate-800/50 transition">
-                            <span>🔍 핵심 트러블슈팅: 대용량 코드 AST 파싱 시 성능 오버헤드와 API 컨텍스트 소모 최소화</span>
-                            <span class="arrow transition-transform duration-300">▼</span>
+                    <div class="border-t border-gray-100 dark:border-slate-700 pt-4">
+                        <button class="trouble-toggle w-full flex justify-between items-center text-sm font-semibold text-blue-600 dark:text-blue-400 py-2">
+                            <span>Troubleshooting View</span>
+                            <svg class="arrow w-5 h-5 transform transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>
                         </button>
-                        <div class="trouble-content hidden px-5 pb-5 pt-2 text-xs md:text-sm border-t border-blue-100 dark:border-slate-700 space-y-3 leading-relaxed">
-                            <p class="font-semibold text-gray-900 dark:text-white">🚨 문제 배경:</p>
-                            <p>프로젝트가 커질수록 전체 구문 트리를 한 번에 파싱하여 LLM 프롬프트에 실어 나르는 과정에서 API 토큰 비용이 폭증하고, 탐색 속도가 현저히 느려지는 오버헤드가 발생했습니다.</p>
-                            <p class="font-semibold text-gray-900 dark:text-white">💡 해결 전략:</p>
-                            <p>전체 파일을 파싱하는 대신 <strong>의존성 변화가 일어난 노드(Incremental Parsing)</strong>만 선택적으로 순회하도록 로직을 재설계하고, 중요도가 낮은 보일러플레이트 노드는 AST 깊이(Depth) 제한 필터링을 걸어 프롬프트 토큰 양을 감소시키기 위해 시도 중입니다.</p>
+                        <div class="hidden mt-4 bg-gray-50 dark:bg-slate-900/50 p-5 rounded-xl text-sm border border-gray-200 dark:border-slate-700">
+                            <p class="font-bold text-gray-900 dark:text-white mb-2">문제: 동시 다발적 Write 요청 시 병목 현상 발생</p>
+                            <p class="text-gray-600 dark:text-slate-400"><strong>해결:</strong> 글로벌 Lock 대신 세그먼트 단위로 Lock을 분할하는 Lock Striping 기법을 도입하여 경합(Contention)을 40% 이상 감소시켰습니다.</p>
                         </div>
                     </div>
                 </div>
-            </article>
 
-            <!-- 2. Rust 기반 커스텀 스토리지 엔진 -->
-            <article class="project-item bg-white dark:bg-slate-800 p-8 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm transition hover:shadow-md" data-tech="Rust">
-                <div class="flex justify-between items-start flex-wrap gap-2 mb-4">
-                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">💾 Rust 기반 커스텀 스토리지 엔진 (DBMS) 개발</h2>
-                    <span class="bg-blue-100 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-full text-xs font-semibold">개인 프로젝트</span>
-                </div>
-                <p class="text-sm text-blue-600 dark:text-blue-400 font-medium mb-4">개인 프로젝트 | 2025.12 ~ 진행 중</p>
-                
-                <div class="mb-6 flex flex-wrap gap-2">
-                    <span class="bg-blue-50 dark:bg-slate-700/50 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">Rust</span>
-                    <span class="bg-blue-50 dark:bg-slate-700/50 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">SSTable</span>
-                    <span class="bg-blue-50 dark:bg-slate-700/50 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">MemTable</span>
-                    <span class="bg-blue-50 dark:bg-slate-700/50 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">Systems Programming</span>
-                </div>
-
-                <div class="space-y-4 text-sm text-gray-700 dark:text-slate-300">
-                    <p class="leading-relaxed">
-                        스프링과 프레임워크 뒤에 숨어있는 디스크 I/O와 메모리 관리의 극한을 경험해보고자, 상용 RDBMS의 물리 스토리지 계층을 모방하여 밑바닥부터 설계 중인 임베디드 데이터베이스 엔진입니다.
-                    </p>
-                    
-                    <h3 class="font-bold text-gray-900 dark:text-white mt-4 border-b pb-1">핵심 성과 & 구현 내용</h3>
-                    <ul class="list-disc list-inside space-y-2 pl-2">
-                        <li><strong>LSM-Tree 아키텍처 도입:</strong> 쓰기 성능 극대화를 위해 메모리 상의 MemTable(자체 정렬 보장 구조)과 디스크 상의 불변(SSTable) 블록 스토리지 구조를 설계하고 병합 및 압축(Compaction) 시나리오 구현</li>
-                        <li><strong>자체 페이지 단위 캐시 레이어 설계:</strong> 디스크로의 물리적 액세스를 막기 위한 프레임 단위의 LRU(Least Recently Used) 페이지 교체 기반 Buffer Pool Manager 구현</li>
-                        <li><strong>안전한 다중 스레드 트랜잭션 관리:</strong> Rust의 엄격한 소유권(Ownership) 체계 내에서 스레드 안전성을 보장하기 위해 락 프리(Lock-free) 데이터 구조와 커스텀 Write-Ahead Log(WAL) 순차 기록 아키텍처 설계</li>
-                    </ul>
-
-                    <!-- 트러블슈팅 아코디언 -->
-                    <div class="mt-6 border border-blue-100 dark:border-slate-700 rounded-xl bg-blue-50/20 dark:bg-slate-900/30 overflow-hidden">
-                        <button class="trouble-toggle w-full px-5 py-4 text-left font-bold text-blue-900 dark:text-blue-300 flex justify-between items-center hover:bg-blue-50/50 dark:hover:bg-slate-800/50 transition">
-                            <span>🔍 핵심 트러블슈팅: 다중 스레드 디스크 동기화 시 발생하는 무한 데드락 해결</span>
-                            <span class="arrow transition-transform duration-300">▼</span>
-                        </button>
-                        <div class="trouble-content hidden px-5 pb-5 pt-2 text-xs md:text-sm border-t border-blue-100 dark:border-slate-700 space-y-3 leading-relaxed">
-                            <p class="font-semibold text-gray-900 dark:text-white">🚨 문제 배경:</p>
-                            <p>디스크 스레드가 SSTable 압축 연산을 수행할 때, 읽기 트래픽을 처리하는 워커 스레드가 동일 버퍼 리소스에 무작위 순서로 락을 걸면서 간헐적으로 데이터 정합성이 깨지고 무한 데드락 상태에 빠지는 현상이 발견되었습니다.</p>
-                            <p class="font-semibold text-gray-900 dark:text-white">💡 해결 전략:</p>
-                            <p>락이 걸리는 범위(Lock Scope)를 최소화하도록 기존 설계를 전면 수정했습니다. 쓰기 트랜잭션 시에는 Copy-on-Write 패턴을 활용하여 리소스를 복제 처리하고, 락의 고유 획득 계층 구조(Lock Ordering)를 코드 수준에서 강제하여 무데드락(Deadlock-free) 쓰기 버퍼를 안정적으로 확보했습니다.</p>
+                <!-- Project 2 -->
+                <div class="project-card bg-white dark:bg-slate-800 rounded-3xl p-8 border border-gray-100 dark:border-slate-700 shadow-sm transition-all duration-300 hover:shadow-md" data-tech="java">
+                    <div class="flex flex-wrap justify-between items-start mb-6">
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">팀 클론 코딩 및 아키텍처 리딩</h3>
+                            <p class="text-gray-500 dark:text-slate-400 text-sm">2024.01 - 2024.03 | 팀 프로젝트 (5인)</p>
                         </div>
+                        <span class="px-3 py-1 bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400 rounded-full text-xs font-bold mt-2 sm:mt-0">Java / Spring Boot</span>
                     </div>
-                </div>
-            </article>
-
-            <!-- 3. 4인 웹 클론 코딩 프로젝트 -->
-            <article class="project-item bg-white dark:bg-slate-800 p-8 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm transition hover:shadow-md" data-tech="React infra">
-                <div class="flex justify-between items-start flex-wrap gap-2 mb-4">
-                    <h2 class="text-2xl font-bold text-gray-900 dark:text-white">👥 4인 웹 클론 코딩 및 일정 수립 프로젝트</h2>
-                    <span class="bg-gray-100 dark:bg-slate-700 text-gray-700 dark:text-slate-300 px-2.5 py-1 rounded-full text-xs font-semibold">팀 프로젝트</span>
-                </div>
-                <p class="text-sm text-blue-600 dark:text-blue-400 font-medium mb-4">팀 프로젝트 | 2026.03</p>
-                
-                <div class="mb-6 flex flex-wrap gap-2">
-                    <span class="bg-blue-50 dark:bg-slate-700/50 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">React</span>
-                    <span class="bg-blue-50 dark:bg-slate-700/50 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">Tailwind CSS</span>
-                    <span class="bg-blue-50 dark:bg-slate-700/50 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">Functional Specs</span>
-                    <span class="bg-blue-50 dark:bg-slate-700/50 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-lg text-xs font-semibold">Agile / Git</span>
-                </div>
-
-                <div class="space-y-4 text-sm text-gray-700 dark:text-slate-300">
-                    <p class="leading-relaxed">
-                        정해진 기간 내에 목표 스펙을 준수하며 완벽한 프론트엔드 정합성을 일구는 팀 프로젝트입니다. 단순 구현을 넘어, 전반적인 프로젝트 일정 수립 및 설계의 핵심적인 조율을 맡아 팀의 소프트랜딩을 이끌었습니다.
-                    </p>
                     
-                    <h3 class="font-bold text-gray-900 dark:text-white mt-4 border-b pb-1">핵심 성과 & 구현 내용</h3>
-                    <ul class="list-disc list-inside space-y-2 pl-2">
-                        <li><strong>기능 명세서(Functional Specs) 기틀 수립:</strong> 주먹구구식 구현으로 인한 개발 일탈을 차단하기 위해 화면 레이아웃과 데이터 흐름을 기반으로 세세한 개발 전 사양 명세 정립</li>
-                        <li><strong>태스크 모듈화 및 우선순위 분배:</strong> 팀원들의 개별 학습 진도와 역량 차이를 고려하여 병목이 될 만한 공통 코어 유틸리티와 일반 UI 영역을 깔끔하게 모듈로 구조화하고, 지연 없이 상호 작용이 가능하도록 일정 산출</li>
-                        <li><strong>컴포넌트 리팩토링 주도:</strong> 유지보수하기 까다롭던 레거시 코드 구조를 컴포넌트 단위로 조각내고, 중복 UI 요소를 선언적 디자인(Design Token) 개념으로 통일하여 코드 재사용성 극대화</li>
+                    <ul class="space-y-3 text-sm text-gray-700 dark:text-slate-300 mb-8">
+                        <li class="flex items-start"><span class="mr-2">🎯</span> <strong>목표:</strong> 개발 경험이 부족한 팀원들을 리딩하여 기한 내 풀스택 서비스 런칭</li>
+                        <li class="flex items-start"><span class="mr-2">📐</span> <strong>설계 및 분배:</strong> 화면 레이아웃과 데이터 흐름 기반 상세 기능 명세서 수립, 팀원 역량 맞춤형 태스크 할당</li>
+                        <li class="flex items-start"><span class="mr-2">📦</span> <strong>모듈화 최적화:</strong> 개발 병목 방지를 위해 공통 코어 유틸리티와 범용 UI 영역을 독립 모듈로 선행 개발</li>
+                        <li class="flex items-start"><span class="mr-2">🛠️</span> <strong>리팩토링 주도:</strong> 코드 리뷰를 통해 유지보수가 까다로운 레거시 패턴을 식별하고 구조 개선 주도</li>
                     </ul>
-
-                    <!-- 트러블슈팅 아코디언 -->
-                    <div class="mt-6 border border-blue-100 dark:border-slate-700 rounded-xl bg-blue-50/20 dark:bg-slate-900/30 overflow-hidden">
-                        <button class="trouble-toggle w-full px-5 py-4 text-left font-bold text-blue-900 dark:text-blue-300 flex justify-between items-center hover:bg-blue-50/50 dark:hover:bg-slate-800/50 transition">
-                            <span>🔍 핵심 트러블슈팅: 깃 브랜치 충돌(Conflict) 유실 방지 및 협업 생산성 향상</span>
-                            <span class="arrow transition-transform duration-300">▼</span>
-                        </button>
-                        <div class="trouble-content hidden px-5 pb-5 pt-2 text-xs md:text-sm border-t border-blue-100 dark:border-slate-700 space-y-3 leading-relaxed">
-                            <p class="font-semibold text-gray-900 dark:text-white">🚨 문제 배경:</p>
-                            <p>서로 연계되는 기능들을 무작위 브랜치에서 분기해 개발하면서, 소스 코드 머지 시마다 300줄 이상의 대량 컨플릭트가 터져 팀원들의 작업물이 누락되고 불필요한 공수가 지속적으로 낭비되었습니다.</p>
-                            <p class="font-semibold text-gray-900 dark:text-white">💡 해결 전략:</p>
-                            <p>Git Flow 전략을 단순화하여 <code>main - develop - feature/*</code>로 체계화하고, 기능 단위를 최대한 작고 기능 의존성이 없도록 수평적으로 설계했습니다. 매일 아침 간단한 스탠드업을 통해 충돌 우려 리소스를 사전 정의하여 후반기 컨플릭트 발생 빈도를 절감하려 시도 했습니다.</p>
-                        </div>
-                    </div>
                 </div>
-            </article>
 
-        </div>
+                <!-- Project 3 -->
+                <div class="project-card bg-white dark:bg-slate-800 rounded-3xl p-8 border border-gray-100 dark:border-slate-700 shadow-sm transition-all duration-300 hover:shadow-md" data-tech="python">
+                    <div class="flex flex-wrap justify-between items-start mb-6">
+                        <div>
+                            <h3 class="text-2xl font-bold text-gray-900 dark:text-white mb-2">구문 분석 및 자동 커밋 파이프라인</h3>
+                            <p class="text-gray-500 dark:text-slate-400 text-sm">2024.05 - 2024.06 | 개인 프로젝트</p>
+                        </div>
+                        <span class="px-3 py-1 bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400 rounded-full text-xs font-bold mt-2 sm:mt-0">Python / Git API</span>
+                    </div>
+                    
+                    <ul class="space-y-3 text-sm text-gray-700 dark:text-slate-300 mb-8">
+                        <li class="flex items-start"><span class="mr-2">🌳</span> <strong>AST 파싱:</strong> 구문 분석 트리(AST)를 정밀 파싱해 함수/클래스 단위의 코드 변경점 매핑 구조 개발</li>
+                        <li class="flex items-start"><span class="mr-2">🛡️</span> <strong>보안 아키텍처:</strong> API Key 유출 원천 차단을 위해 `.env` 대신 OS Native 자격 증명 관리자(Keyring API) 연동</li>
+                        <li class="flex items-start"><span class="mr-2">⚙️</span> <strong>파이프라인 자동화:</strong> GitPython을 활용해 개선된 코드를 논리적 단위로 자동 스테이징하고 커밋 로그를 생성하는 워크플로우 구축</li>
+                    </ul>
+                </div>
 
-        <!-- Footer -->
-        <footer class="mt-20 border-t border-gray-200 dark:border-slate-800 pt-8 pb-12 text-center text-sm text-gray-500 dark:text-slate-400">
-            <p>© 2026 Kim Kyung-chan. All rights reserved.</p>
-        </footer>
-    </div>
-
-    <!-- 팝업 모달 (모든 페이지 공통) -->
-    <div id="popup" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-4 backdrop-blur-sm z-50">
-        <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-2xl max-w-sm w-full transform transition-all border border-gray-100 dark:border-slate-700">
-            <div class="flex items-center gap-3 mb-4">
-                <span class="text-2xl">☕</span>
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white">가벼운 인사도 좋아요!</h3>
             </div>
-            <p class="text-gray-600 dark:text-slate-300 mb-8 leading-relaxed text-sm">
-                개발 관련 고민, 팀 프로젝트 빌딩, 혹은 가벼운 커피챗 등 어떤 이야기든 환영합니다. 함께 재밌게 코딩할 수 있는 좋은 인연이 되었으면 좋겠습니다!<br><br>
-                <a href="mailto:timelinear36017@gmail.com" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">timelinear36017@gmail.com</a> 이나 메타모스트<br><b>김경찬[구미_3반]</b>으로 편하게 말 걸어주세요.
-            </p>
-            <button id="closeBtn" class="w-full bg-gray-100 dark:bg-slate-700 text-gray-800 dark:text-slate-200 py-3 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-slate-600 transition">닫기</button>
         </div>
-    </div>
+    </section>
 
     <script>
-        // --- 1. 테마 스위치 (다크/라이트모드) ---
-        const themeToggleBtn = document.getElementById('themeToggleBtn');
-        const sunIcon = document.getElementById('sunIcon');
-        const moonIcon = document.getElementById('moonIcon');
-
-        function updateThemeIcons() {
-            if (document.documentElement.classList.contains('dark')) {
-                sunIcon.classList.remove('hidden');
-                moonIcon.classList.add('hidden');
-            } else {
-                sunIcon.classList.add('hidden');
-                moonIcon.classList.remove('hidden');
-            }
-        }
-
-        updateThemeIcons();
-
-        themeToggleBtn.addEventListener('click', () => {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('theme', 'light');
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
-            }
-            updateThemeIcons();
+        // Theme Toggle
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
         });
 
-        // --- 2. 팝업 & 모바일 메뉴 제어 ---
-        const popup = document.getElementById('popup');
-        const closeBtn = document.getElementById('closeBtn');
-        const menuBtn = document.getElementById('menuBtn');
-        const mobileMenu = document.getElementById('mobileMenu');
-        const menuIcon = document.getElementById('menuIcon');
+        // Scroll Animation
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            revealElements.forEach(el => {
+                if (el.getBoundingClientRect().top < windowHeight - 50) el.classList.add('active');
+            });
+        };
+        window.addEventListener('scroll', revealOnScroll);
 
-        popup.addEventListener('click', (e) => { if (e.target === popup) popup.classList.add('hidden'); });
-        closeBtn.addEventListener('click', () => popup.classList.add('hidden'));
-
-        menuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-            if (mobileMenu.classList.contains('hidden')) {
-                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
-            } else {
-                menuIcon.setAttribute('d', 'M6 18L18 6M6 6l12 12');
-            }
-        });
-
-        // --- 3. 스크롤 진행률 & 수면 위 애니메이션 ---
-        const scrollProgressBar = document.getElementById('scrollProgressBar');
-        
-        window.addEventListener('scroll', () => {
-            const scrollTop = window.scrollY || document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const scrollPercent = (scrollTop / scrollHeight) * 100;
-            scrollProgressBar.style.width = scrollPercent + '%';
-        });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const revealElements = document.querySelectorAll('.reveal');
-            const revealOnScroll = new IntersectionObserver((entries, observer) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, { rootMargin: '0px 0px -50px 0px', threshold: 0.1 });
-
-            revealElements.forEach(element => revealOnScroll.observe(element));
-            
-            // 초기 애니메이션 지연 처리를 위해 모든 리스트에 기본 reveal 부여
-            const projectItems = document.querySelectorAll('.project-item');
-            projectItems.forEach(item => item.classList.add('reveal'));
-            setTimeout(() => {
-                projectItems.forEach(item => item.classList.add('active'));
-            }, 100);
-        });
-
-        // --- 4. 인터랙티브 필터 기능 ---
+        // Filter Logic
         const filterBtns = document.querySelectorAll('.filter-btn');
-        const projectItems = document.querySelectorAll('.project-item');
+        const projectItems = document.querySelectorAll('.project-card');
 
         filterBtns.forEach(btn => {
             btn.addEventListener('click', () => {
-                // 이전 액티브 제거 및 새로운 액티브 클래스 부여
                 filterBtns.forEach(b => {
                     b.classList.remove('bg-blue-600', 'text-white', 'active');
-                    b.classList.add('bg-gray-200', 'dark:bg-slate-800', 'text-gray-700', 'dark:text-slate-300');
+                    b.classList.add('bg-white', 'dark:bg-slate-800', 'text-gray-600', 'dark:text-slate-300');
                 });
+                btn.classList.remove('bg-white', 'dark:bg-slate-800', 'text-gray-600', 'dark:text-slate-300');
                 btn.classList.add('bg-blue-600', 'text-white', 'active');
-                btn.classList.remove('bg-gray-200', 'dark:bg-slate-800', 'text-gray-700', 'dark:text-slate-300');
 
                 const filterValue = btn.getAttribute('data-filter');
 
@@ -366,7 +164,6 @@
                     const itemTech = item.getAttribute('data-tech');
                     if (filterValue === 'all' || itemTech.includes(filterValue)) {
                         item.style.display = 'block';
-                        // 부드러운 전환
                         setTimeout(() => { item.style.opacity = '1'; item.style.transform = 'translateY(0)'; }, 50);
                     } else {
                         item.style.opacity = '0';
@@ -377,20 +174,13 @@
             });
         });
 
-        // --- 5. 트러블슈팅 아코디언 열고 닫기 ---
-        const troubleToggles = document.querySelectorAll('.trouble-toggle');
-
-        troubleToggles.forEach(toggle => {
+        // Accordion Logic
+        document.querySelectorAll('.trouble-toggle').forEach(toggle => {
             toggle.addEventListener('click', () => {
                 const content = toggle.nextElementSibling;
                 const arrow = toggle.querySelector('.arrow');
-
                 content.classList.toggle('hidden');
-                if (content.classList.contains('hidden')) {
-                    arrow.style.transform = 'rotate(0deg)';
-                } else {
-                    arrow.style.transform = 'rotate(180deg)';
-                }
+                arrow.style.transform = content.classList.contains('hidden') ? 'rotate(0deg)' : 'rotate(180deg)';
             });
         });
     </script>

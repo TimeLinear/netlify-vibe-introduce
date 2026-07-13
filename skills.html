@@ -6,7 +6,10 @@
     <title>김경찬 | Skills & Infra</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
-        // 다크모드 상태 동기화 (깜빡임 방지)
+        tailwind.config = {
+            darkMode: 'class',
+            theme: { extend: { colors: { primary: '#3b82f6' } } }
+        }
         if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
             document.documentElement.classList.add('dark');
         } else {
@@ -14,429 +17,237 @@
         }
     </script>
     <style>
-        /* 스크롤 감지 이전 상태 */
-        .reveal {
-            opacity: 0;
-            transform: translateY(80px);
-            transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
-            will-change: opacity, transform;
-        }
+        .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.8s ease-out, transform 0.8s ease-out; }
+        .reveal.active { opacity: 1; transform: translateY(0); }
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background-color: #cbd5e1; border-radius: 10px; }
+        .dark ::-webkit-scrollbar-thumb { background-color: #475569; }
 
-        /* 스크롤 감지 후 상태 */
-        .reveal.active {
-            opacity: 1;
-            transform: translateY(0);
-        }
-
-        /* 커스텀 스크롤바 디자인 */
-        ::-webkit-scrollbar {
-            width: 8px;
-        }
-        ::-webkit-scrollbar-track {
-            background: transparent;
-        }
-        ::-webkit-scrollbar-thumb {
-            background: #cbd5e1;
-            border-radius: 9999px;
-        }
-        .dark ::-webkit-scrollbar-thumb {
-            background: #475569;
-        }
-
-        /* 홈서버 패킷 시뮬레이션 애니메이션 효과 */
-        @keyframes flow {
-            0% { stroke-dashoffset: 24; }
-            100% { stroke-dashoffset: 0; }
-        }
-        .packet-flow {
-            stroke-dasharray: 8, 4;
-            animation: flow 1s linear infinite;
-        }
-        .packet-pulse {
-            animation: pulse 1.5s ease-in-out infinite alternate;
-        }
+        /* 패킷 애니메이션 */
+        .packet-flow { stroke-dasharray: 12; animation: dash 0.8s linear infinite; }
+        @keyframes dash { to { stroke-dashoffset: -24; } }
+        .packet-pulse { animation: pulse 0.8s infinite; }
         @keyframes pulse {
-            0% { opacity: 0.7; filter: drop-shadow(0 0 2px rgba(59, 130, 246, 0.4)); }
-            100% { opacity: 1; filter: drop-shadow(0 0 10px rgba(59, 130, 246, 0.85)); }
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.15); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
         }
     </style>
 </head>
-<body class="bg-gray-50 text-gray-800 dark:bg-slate-900 dark:text-slate-100 leading-relaxed font-sans pt-16 transition-colors duration-300">
+<body class="bg-gray-50 text-gray-800 dark:bg-slate-900 dark:text-slate-200 transition-colors duration-300 font-sans leading-loose pt-20">
 
-    <!-- 스크롤 진행률 상단 바 -->
-    <div id="scrollProgressBar" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 z-50 w-0 transition-all duration-100"></div>
-
-    <!-- 상단 고정 네비게이션 바 (MPA 통일) -->
-    <nav class="fixed top-0 left-0 right-0 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-gray-100 dark:border-slate-800 z-40 transition-all duration-300">
-        <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
-            <a href="my_profile.html" class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 hover:text-blue-600 dark:hover:text-blue-400 transition">
-                <span class="text-blue-600 dark:text-blue-400">KC</span> Portfolio
-            </a>
-
-            <!-- 데스크탑 메뉴 (현재 페이지 '기술 & 인프라' 활성화) -->
-            <div class="hidden md:flex items-center gap-6 text-sm font-medium">
-                <a href="my_profile.html" class="text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white transition pb-1">소개 (About)</a>
-                <a href="projects.html" class="text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white transition pb-1">프로젝트 (Projects)</a>
-                <a href="skills.html" class="text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400 pb-1">기술 & 인프라</a>
-                <a href="values.html" class="text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white transition pb-1">가치관 (Values)</a>
+    <!-- Navigation -->
+    <nav class="fixed w-full z-50 top-0 transition-all duration-300 bg-white/80 dark:bg-slate-900/80 backdrop-blur-md border-b border-gray-200 dark:border-slate-800">
+        <div class="max-w-6xl mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="my_profile.html" class="text-xl font-bold tracking-tight text-gray-900 dark:text-white">Kyungchan<span class="text-blue-600">.dev</span></a>
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium">
+                <a href="my_profile.html" class="hover:text-blue-600 transition-colors">About</a>
+                <a href="projects.html" class="hover:text-blue-600 transition-colors">Projects</a>
+                <a href="skills.html" class="text-blue-600 transition-colors">Skills</a>
+                <a href="values.html" class="hover:text-blue-600 transition-colors">Roadmap</a>
             </div>
-
-            <!-- 우측 액션 도구 -->
-            <div class="flex items-center gap-4">
-                <button id="themeToggleBtn" class="p-2 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition" aria-label="테마 전환">
-                    <svg id="sunIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
-                    </svg>
-                    <svg id="moonIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
-                    </svg>
-                </button>
-
-                <button id="menuBtn" class="md:hidden p-2 text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white focus:outline-none" aria-label="메뉴 열기">
-                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path id="menuIcon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-
-        <!-- 모바일 드롭다운 메뉴 -->
-        <div id="mobileMenu" class="hidden md:hidden bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800 px-6 py-4 space-y-3 shadow-lg">
-            <a href="my_profile.html" class="block text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white">소개 (About)</a>
-            <a href="projects.html" class="block text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white">프로젝트 (Projects)</a>
-            <a href="skills.html" class="block text-sm font-semibold text-blue-600 dark:text-blue-400">기술 & 인프라</a>
-            <a href="values.html" class="block text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white">가치관 (Values)</a>
+            <button id="themeToggle" class="p-2 rounded-full bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition">
+                <svg id="sunIcon" class="w-5 h-5 hidden dark:block" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"></path></svg>
+                <svg id="moonIcon" class="w-5 h-5 block dark:hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path></svg>
+            </button>
         </div>
     </nav>
 
-    <!-- MAIN CONTENT CONTAINER -->
-    <div class="max-w-4xl mx-auto p-6 md:p-12">
-        
-        <!-- Header -->
-        <header class="mb-12 border-b border-gray-200 dark:border-slate-800 pb-8 pt-8">
-            <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">Skills & Infrastructure</h1>
-            <p class="text-lg text-gray-600 dark:text-slate-300 mt-2">
-                견고한 백엔드 코어 역량과 직접 홈 서버를 구축하며 다진 실전 인프라 지식입니다.
-            </p>
-        </header>
+    <section class="py-20 px-6 max-w-6xl mx-auto">
+        <div class="reveal active">
+            <h2 class="text-3xl font-bold text-gray-900 dark:text-white mb-12 flex items-center">
+                <span class="bg-blue-100 text-blue-600 p-2 rounded-lg mr-4">⚙️</span> Skills & Architecture
+            </h2>
 
-        <!-- 핵심 역량 상세 기술 리스트 -->
-        <section class="mb-16">
-            <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 dark:border-blue-500 pl-4 text-gray-900 dark:text-white">Technical Proficiency</h2>
-            <div class="grid md:grid-cols-2 gap-6">
+            <!-- 인프라 시각화 캔버스 -->
+            <div class="mb-12 bg-white dark:bg-slate-800 rounded-3xl p-8 border border-gray-100 dark:border-slate-700 shadow-sm relative overflow-hidden">
+                <h3 class="text-lg font-bold text-gray-800 dark:text-slate-200 mb-6 text-center">Interactive Traffic Flow</h3>
                 
-                <!-- Java & Spring Card -->
-                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition duration-300">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
-                            <span>☕</span> Java & Spring Ecosystem
-                        </h3>
-                        <span class="bg-blue-100 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 px-2.5 py-1 rounded-full text-xs font-semibold">Core / High</span>
+                <div class="relative w-full max-w-3xl mx-auto h-64 border border-dashed border-gray-300 dark:border-slate-600 rounded-xl bg-gray-50 dark:bg-slate-900/50 flex items-center justify-center overflow-visible">
+                    <svg class="absolute inset-0 w-full h-full pointer-events-none" viewBox="0 0 1000 300" preserveAspectRatio="none" xmlns="http://www.w3.org/2000/svg">
+                        <!-- 요청 곡선 (위쪽: Client -> Proxy, Proxy -> Server) -->
+                        <path id="reqPath1" d="M 150 150 Q 325 50 500 150" stroke="currentColor" stroke-width="4" fill="none" class="text-gray-300 dark:text-slate-600 transition-colors duration-300 opacity-40"/>
+                        <path id="reqPath2" d="M 500 150 Q 675 50 850 150" stroke="currentColor" stroke-width="4" fill="none" class="text-gray-300 dark:text-slate-600 transition-colors duration-300 opacity-40"/>
+                        
+                        <!-- 응답 곡선 (아래쪽: Server -> Proxy, Proxy -> Client) -->
+                        <path id="resPath1" d="M 850 150 Q 675 250 500 150" stroke="currentColor" stroke-width="4" fill="none" class="text-gray-300 dark:text-slate-600 transition-colors duration-300 opacity-40"/>
+                        <path id="resPath2" d="M 500 150 Q 325 250 150 150" stroke="currentColor" stroke-width="4" fill="none" class="text-gray-300 dark:text-slate-600 transition-colors duration-300 opacity-40"/>
+                    </svg>
+
+                    <!-- Client Node -->
+                    <div class="absolute left-[15%] top-1/2 -translate-x-1/2 -translate-y-1/2 text-center z-10 flex flex-col items-center group">
+                        <div id="clientBox" class="w-16 h-16 bg-white dark:bg-slate-800 border-4 border-gray-200 dark:border-slate-600 rounded-full flex items-center justify-center shadow-md transition-all duration-300 group-hover:scale-110">
+                            <span class="text-2xl">💻</span>
+                        </div>
+                        <span class="mt-3 text-xs font-bold text-gray-600 dark:text-slate-400">Client</span>
                     </div>
-                    <ul class="space-y-3 text-sm text-gray-600 dark:text-slate-300 list-disc list-inside">
-                        <li>객체지향 설계 5대 원칙(SOLID)을 고려한 구조 설계 및 테스트 작성</li>
-                        <li>Spring Boot 기반 RESTful API 구축 및 예외 처리 아키텍처 설계</li>
-                        <li>JPA/Hibernate를 활용한 영속성 컨텍스트 생명 주기 이해 및 N+1 성능 진단</li>
-                        <li>다양한 언어적 특성을 고려한 Java 내부 메모리 구조(JVM Heap/Stack) 이해</li>
-                    </ul>
+
+                    <!-- Proxy Node -->
+                    <div class="absolute left-[50%] top-1/2 -translate-x-1/2 -translate-y-1/2 text-center z-10 flex flex-col items-center group" id="proxyNode">
+                        <svg class="w-20 h-20 overflow-visible" viewBox="0 0 100 100">
+                            <circle cx="50" cy="50" r="40" fill="none" stroke="currentColor" stroke-width="3" class="text-gray-200 dark:text-slate-600 transition-all duration-300 origin-center"/>
+                            <text x="50" y="55" font-size="28" text-anchor="middle" dominant-baseline="middle">🛡️</text>
+                        </svg>
+                        <span class="mt-1 text-xs font-bold text-gray-600 dark:text-slate-400">Proxy/LB</span>
+                    </div>
+
+                    <!-- Server Node -->
+                    <div class="absolute left-[85%] top-1/2 -translate-x-1/2 -translate-y-1/2 text-center z-10 flex flex-col items-center group">
+                        <div id="serverBox" class="w-16 h-16 bg-white dark:bg-slate-800 border-4 border-gray-200 dark:border-slate-600 rounded-xl flex items-center justify-center shadow-md transition-all duration-300 group-hover:scale-110">
+                            <span class="text-2xl">🗄️</span>
+                        </div>
+                        <span class="mt-3 text-xs font-bold text-gray-600 dark:text-slate-400">Server</span>
+                    </div>
                 </div>
 
-                <!-- Database & Query Card -->
-                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition duration-300">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
-                            <span>💾</span> SQL & Database System
-                        </h3>
-                        <span class="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-2.5 py-1 rounded-full text-xs font-semibold">Mid</span>
-                    </div>
-                    <ul class="space-y-3 text-sm text-gray-600 dark:text-slate-300 list-disc list-inside">
-                        <li>RDBMS 정규화 및 역정규화 기준을 통한 효율적 스키마 설계</li>
-                        <li>상용 DBMS의 인덱스 작동 원리(B-Tree) 기반 쿼리 튜닝</li>
-                        <li>서브쿼리, 조인(Join) 최적화를 통한 대량 데이터 조회 제어</li>
-                        <li>SQLD(SQL 개발자) 취득 및 트랜잭션 격리수준(Isolation Level) 동작 방식 이해</li>
-                    </ul>
-                </div>
-
-                <!-- Frontend Integration Card -->
-                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition duration-300">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
-                            <span>⚛️</span> Frontend (React & JS)
-                        </h3>
-                        <span class="bg-teal-100 dark:bg-teal-900/30 text-teal-700 dark:text-teal-300 px-2.5 py-1 rounded-full text-xs font-semibold">Mid</span>
-                    </div>
-                    <ul class="space-y-3 text-sm text-gray-600 dark:text-slate-300 list-disc list-inside">
-                        <li>컴포넌트 단위 중심의 선언적 React SPA 아키텍처 설계</li>
-                        <li>State/Props 및 Hook을 활용한 생명 주기 및 상태 전이 관리</li>
-                        <li>Tailwind CSS를 결합한 반응형 유틸리티 클래스 통합 및 테마 모듈화</li>
-                        <li>비동기 통신(Fetch API/Axios) 및 프론트엔드-백엔드 간 CORS 문제 제어</li>
-                    </ul>
-                </div>
-
-                <!-- Systems & Polyglot Card -->
-                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition duration-300">
-                    <div class="flex justify-between items-center mb-4">
-                        <h3 class="font-bold text-lg text-gray-900 dark:text-white flex items-center gap-2">
-                            <span>🦀</span> Polyglot & Systems Programming
-                        </h3>
-                        <span class="bg-orange-100 dark:bg-orange-900/30 text-orange-700 dark:text-orange-300 px-2.5 py-1 rounded-full text-xs font-semibold">Exploring / Low</span>
-                    </div>
-                    <ul class="space-y-3 text-sm text-gray-600 dark:text-slate-300 list-disc list-inside">
-                        <li><strong>Rust:</strong> 엄격한 소유권(Ownership) 및 대여(Borrowing) 모델 기반의 락프리 동시성 프로그래밍 실험</li>
-                        <li><strong>C & C#:</strong> 절차지향 메모리 매니징 기초 및 멀티 패러다임 기반 언어 구조 습득</li>
-                        <li><strong>Python & NodeJS:</strong> 에이전트 CLI 툴 제작 및 웹 서버 데몬 테스팅 인프라 구축</li>
-                    </ul>
-                </div>
-
-            </div>
-        </section>
-
-        <!-- 홈서버 & Docker 인프라 가치 소개 (도전 과제) -->
-        <section class="mb-16 reveal">
-            <h2 class="text-2xl font-bold mb-2 border-l-4 border-blue-600 dark:border-blue-500 pl-4 text-gray-900 dark:text-white">Home Server & Infra Architecture</h2>
-            <p class="text-sm text-gray-500 dark:text-slate-400 mb-6">스프링을 넘어 디렉토리 매핑, 리버스 프록시, 암호화 터널 등 인프라의 구체적 상호 작용을 공부하고자 방 안에 실구축한 모형도입니다.</p>
-
-            <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm">
-                <!-- 패킷 시뮬레이션 제어부 -->
-                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-gray-100 dark:border-slate-700">
-                    <div>
-                        <h3 class="font-bold text-sm text-gray-900 dark:text-white">💡 인프라 토폴로지 맵 (Live Simulation)</h3>
-                        <p class="text-xs text-gray-500 dark:text-slate-400">아래 버튼을 눌러 트래픽이 어떤 네트워크 스택을 거쳐 목적지로 향하는지 확인해 보세요.</p>
-                    </div>
-                    <button id="packetSimBtn" class="bg-blue-600 dark:bg-blue-500 text-white px-5 py-2 rounded-xl text-xs font-bold hover:bg-blue-700 transition flex items-center gap-1">
-                        ⚡ 트래픽 요청 시뮬레이션
+                <div class="text-center mt-8">
+                    <button id="packetSimBtn" class="px-8 py-3 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-sm transition-all focus:ring-4 focus:ring-blue-300">
+                        트래픽 시뮬레이션 시작
                     </button>
                 </div>
+            </div>
 
-                <!-- 네트워크 토폴로지 SVG 맵 -->
-                <div class="w-full overflow-x-auto">
-                    <svg viewBox="0 0 800 300" class="w-full min-w-[700px] h-auto bg-gray-50/50 dark:bg-slate-900/40 rounded-xl overflow-visible" id="networkSvg">
-                        <!-- 배경 그리드 포인트 -->
-                        <defs>
-                            <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
-                                <circle cx="3" cy="3" r="1" fill="#cbd5e1" class="dark:fill-slate-800" />
-                            </pattern>
-                        </defs>
-                        <rect width="800" height="300" fill="url(#grid)" rx="12" />
-
-                        <!-- 연결 통로 라인들 -->
-                        <!-- 1. WAN -> Router (출발점을 100에서 120으로 이동하여 마진 확보) -->
-                        <path id="path1" d="M 120 150 L 220 150" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" class="dark:stroke-slate-700 transition duration-300" />
-                        <!-- 2. Router -> Reverse Proxy (SSL) -->
-                        <path id="path2" d="M 280 150 L 380 150" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" class="dark:stroke-slate-700 transition duration-300" />
-                        <!-- 3. Proxy -> Docker Bridge (App) -->
-                        <path id="path3" d="M 440 150 L 560 100" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" class="dark:stroke-slate-700 transition duration-300" />
-                        <!-- 4. Proxy -> Docker Bridge (DB) -->
-                        <path id="path4" d="M 440 150 L 560 200" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" class="dark:stroke-slate-700 transition duration-300" />
-                        <!-- 5. LAN/WAN -> Tailscale (Admin Secure Tunnel) -->
-                        <path id="path5" d="M 250 150 L 320 230 C 400 280, 500 280, 560 200" stroke="#38bdf8" stroke-dasharray="6,4" stroke-width="2.5" stroke-linecap="round" fill="none" class="opacity-60" />
-
-                        <!-- 노드 1: 외부 인터넷망 (WAN - 위치를 120으로 이동하여 안전 마진 확보) -->
-                        <g transform="translate(120, 150)" class="packet-pulse">
-                            <circle r="26" class="fill-blue-50 dark:fill-blue-950/40 stroke-blue-500 dark:stroke-blue-400" stroke-width="3" />
-                            <text text-anchor="middle" dy="4" class="text-[10px] font-bold fill-blue-600 dark:fill-blue-400">WAN</text>
-                        </g>
-
-                        <!-- 노드 2: 공유기/포트포워딩 -->
-                        <g transform="translate(250, 150)">
-                            <circle r="26" class="fill-gray-100 dark:fill-slate-800 stroke-gray-400 dark:stroke-slate-600" stroke-width="2" />
-                            <text text-anchor="middle" dy="-3" class="text-[9px] font-bold fill-gray-800 dark:fill-slate-200">Router</text>
-                            <text text-anchor="middle" dy="11" class="text-[7px] font-medium fill-gray-500 dark:fill-slate-400">Port Fwd</text>
-                        </g>
-
-                        <!-- 노드 3: NGINX 리버스 프록시 (SSL Let's Encrypt) -->
-                        <g transform="translate(410, 150)" id="proxyNode">
-                            <circle r="30" class="fill-green-50 dark:fill-green-950/30 stroke-green-500 dark:stroke-green-400" stroke-width="3" />
-                            <text text-anchor="middle" dy="-4" class="text-[10px] font-bold fill-green-700 dark:fill-green-400">Proxy</text>
-                            <text text-anchor="middle" dy="10" class="text-[7px] font-semibold fill-green-600 dark:fill-green-500">SSL (HTTPS)</text>
-                        </g>
-
-                        <!-- 노드 4: Docker Container 1 - Spring App -->
-                        <g transform="translate(590, 100)">
-                            <rect x="-40" y="-20" width="80" height="40" rx="8" class="fill-sky-50 dark:fill-sky-950/30 stroke-sky-400 dark:stroke-sky-600" stroke-width="2" />
-                            <text text-anchor="middle" dy="4" class="text-[9px] font-bold fill-sky-800 dark:fill-sky-300">Docker APP</text>
-                        </g>
-
-                        <!-- 노드 5: Docker Container 2 - PostgreSQL DB -->
-                        <g transform="translate(590, 200)">
-                            <rect x="-40" y="-20" width="80" height="40" rx="8" class="fill-sky-50 dark:fill-sky-950/30 stroke-sky-400 dark:stroke-sky-600" stroke-width="2" />
-                            <text text-anchor="middle" dy="4" class="text-[9px] font-bold fill-sky-800 dark:fill-sky-300">Docker DB</text>
-                        </g>
-
-                        <!-- 노드 6: Tailscale 가상 사설망 (보안망 연결) -->
-                        <g transform="translate(320, 230)">
-                            <circle r="18" class="fill-cyan-50 dark:fill-cyan-950/40 stroke-cyan-400" stroke-width="1.5" />
-                            <text text-anchor="middle" dy="4" class="text-[7px] font-bold fill-cyan-600 dark:fill-cyan-400">Tailscale</text>
-                        </g>
-                    </svg>
+            <!-- 핵심 역량 텍스트 다이어트 버전 -->
+            <div class="grid md:grid-cols-2 gap-8">
+                <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-gray-100 dark:border-slate-700 shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 border-b border-gray-100 dark:border-slate-700 pb-4">Backend & DB</h3>
+                    <ul class="space-y-4 text-sm text-gray-700 dark:text-slate-300">
+                        <li class="flex items-start">
+                            <span class="text-blue-500 mr-3 mt-1">✓</span>
+                            <span><strong>RDBMS 스키마 설계:</strong> 정규화와 역정규화의 트레이드오프를 고려한 효율적 데이터 모델링</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-blue-500 mr-3 mt-1">✓</span>
+                            <span><strong>쿼리 튜닝:</strong> B-Tree 인덱스 작동 원리에 기반한 실행 계획(Explain) 분석 및 조인 최적화</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-blue-500 mr-3 mt-1">✓</span>
+                            <span><strong>트랜잭션 관리:</strong> SQLD 자격 취득, 격리수준(Isolation Level) 및 동시성 제어에 대한 깊은 이해 적용</span>
+                        </li>
+                    </ul>
                 </div>
 
-                <!-- 인프라 세부 상세 내역 정보 -->
-                <div class="grid md:grid-cols-3 gap-4 mt-6 text-xs text-gray-600 dark:text-slate-300">
-                    <div class="p-4 bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-slate-850">
-                        <h4 class="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-1">
-                            <span class="text-blue-500">✔</span> 리버스 프록시 단련
-                        </h4>
-                        <p class="leading-relaxed">내부의 포트를 직접 WAN에 전면 개방하는 보안 불이익을 배제하기 위해 NGINX 중계 인프라를 전위에 구성해 트래픽을 단일 통제하는 아키텍처를 학습했습니다.</p>
-                    </div>
-                    <div class="p-4 bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-slate-850">
-                        <h4 class="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-1">
-                            <span class="text-green-500">✔</span> SSL 및 인증 자동화
-                        </h4>
-                        <p class="leading-relaxed">Let's Encrypt 무료 인증과 주기적 크론탭 갱신(Certbot)을 설정하여, 브라우저가 보증하는 신뢰성 수준인 HTTPS 대칭 키 세션 보호 프로세스를 설정해 보았습니다.</p>
-                    </div>
-                    <div class="p-4 bg-gray-50 dark:bg-slate-900/50 rounded-xl border border-gray-100 dark:border-slate-850">
-                        <h4 class="font-bold text-gray-900 dark:text-white mb-2 flex items-center gap-1">
-                            <span class="text-sky-500">✔</span> Tailscale 사설 가상망
-                        </h4>
-                        <p class="leading-relaxed">개발/데이터 관리용 터미널 제어 포트는 Tailscale로 사설 가상 노드를 바인딩하여, 공인망 침투 위험성을 배제하고 강력한 보안 관리 인입점을 구성했습니다.</p>
-                    </div>
+                <div class="bg-white dark:bg-slate-800 rounded-3xl p-8 border border-gray-100 dark:border-slate-700 shadow-sm">
+                    <h3 class="text-xl font-bold text-gray-900 dark:text-white mb-6 border-b border-gray-100 dark:border-slate-700 pb-4">DevOps & Architecture</h3>
+                    <ul class="space-y-4 text-sm text-gray-700 dark:text-slate-300">
+                        <li class="flex items-start">
+                            <span class="text-green-500 mr-3 mt-1">✓</span>
+                            <span><strong>네트워크 기초:</strong> TCP/IP, HTTP 프로토콜을 이해하고 리버스 프록시 및 로드밸런싱 구조 설계</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-green-500 mr-3 mt-1">✓</span>
+                            <span><strong>CI/CD 자동화:</strong> Git 기반 버전 관리 및 자동화 스크립트를 통한 배포 파이프라인 경험</span>
+                        </li>
+                        <li class="flex items-start">
+                            <span class="text-green-500 mr-3 mt-1">✓</span>
+                            <span><strong>모듈형 설계:</strong> 강한 결합을 피하고, 독립적 배포와 테스트가 용이한 컴포넌트 아키텍처 지향</span>
+                        </li>
+                    </ul>
                 </div>
             </div>
-        </section>
 
-        <!-- Footer -->
-        <footer class="mt-20 border-t border-gray-200 dark:border-slate-800 pt-8 pb-12 text-center text-sm text-gray-500 dark:text-slate-400">
-            <p>© 2026 Kim Kyung-chan. All rights reserved.</p>
-        </footer>
-    </div>
-
-    <!-- 팝업 모달 (모든 페이지 공통) -->
-    <div id="popup" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-4 backdrop-blur-sm z-50">
-        <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-2xl max-w-sm w-full transform transition-all border border-gray-100 dark:border-slate-700">
-            <div class="flex items-center gap-3 mb-4">
-                <span class="text-2xl">☕</span>
-                <h3 class="text-xl font-bold text-gray-900 dark:text-white">가벼운 인사도 좋아요!</h3>
-            </div>
-            <p class="text-gray-600 dark:text-slate-300 mb-8 leading-relaxed text-sm">
-                개발 관련 고민, 팀 프로젝트 빌딩, 혹은 가벼운 커피챗 등 어떤 이야기든 환영합니다. 함께 재밌게 코딩할 수 있는 좋은 인연이 되었으면 좋겠습니다!<br><br>
-                <a href="mailto:timelinear36017@gmail.com" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">timelinear36017@gmail.com</a> 이나 메타모스트<br><b>김경찬[구미_3반]</b>으로 편하게 말 걸어주세요.
-            </p>
-            <button id="closeBtn" class="w-full bg-gray-100 dark:bg-slate-700 text-gray-800 dark:text-slate-200 py-3 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-slate-600 transition">닫기</button>
         </div>
-    </div>
+    </section>
 
-    <!-- JS Scripts -->
     <script>
-        // --- 1. 테마 스위치 (다크/라이트모드) ---
-        const themeToggleBtn = document.getElementById('themeToggleBtn');
-        const sunIcon = document.getElementById('sunIcon');
-        const moonIcon = document.getElementById('moonIcon');
-
-        function updateThemeIcons() {
-            if (document.documentElement.classList.contains('dark')) {
-                sunIcon.classList.remove('hidden');
-                moonIcon.classList.add('hidden');
-            } else {
-                sunIcon.classList.add('hidden');
-                moonIcon.classList.remove('hidden');
-            }
-        }
-
-        updateThemeIcons();
-
-        themeToggleBtn.addEventListener('click', () => {
-            if (document.documentElement.classList.contains('dark')) {
-                document.documentElement.classList.remove('dark');
-                localStorage.setItem('theme', 'light');
-            } else {
-                document.documentElement.classList.add('dark');
-                localStorage.setItem('theme', 'dark');
-            }
-            updateThemeIcons();
+        // Theme Toggle
+        document.getElementById('themeToggle').addEventListener('click', () => {
+            document.documentElement.classList.toggle('dark');
+            localStorage.setItem('theme', document.documentElement.classList.contains('dark') ? 'dark' : 'light');
         });
 
-        // --- 2. 팝업 & 모바일 메뉴 제어 ---
-        const popup = document.getElementById('popup');
-        const closeBtn = document.getElementById('closeBtn');
-        const menuBtn = document.getElementById('menuBtn');
-        const mobileMenu = document.getElementById('mobileMenu');
-        const menuIcon = document.getElementById('menuIcon');
-
-        popup.addEventListener('click', (e) => { if (e.target === popup) popup.classList.add('hidden'); });
-        closeBtn.addEventListener('click', () => popup.classList.add('hidden'));
-
-        menuBtn.addEventListener('click', () => {
-            mobileMenu.classList.toggle('hidden');
-            if (mobileMenu.classList.contains('hidden')) {
-                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
-            } else {
-                menuIcon.setAttribute('d', 'M6 18L18 6M6 6l12 12');
-            }
-        });
-
-        // --- 3. 스크롤 진행률 & 수면 위 애니메이션 ---
-        const scrollProgressBar = document.getElementById('scrollProgressBar');
-        
-        window.addEventListener('scroll', () => {
-            const scrollTop = window.scrollY || document.documentElement.scrollTop;
-            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
-            const scrollPercent = (scrollTop / scrollHeight) * 100;
-            scrollProgressBar.style.width = scrollPercent + '%';
-        });
-
-        document.addEventListener('DOMContentLoaded', () => {
-            const revealElements = document.querySelectorAll('.reveal');
-            const revealOnScroll = new IntersectionObserver((entries, observer) => {
-                entries.forEach(entry => {
-                    if (entry.isIntersecting) {
-                        entry.target.classList.add('active');
-                        observer.unobserve(entry.target);
-                    }
-                });
-            }, { rootMargin: '0px 0px -50px 0px', threshold: 0.1 });
-
-            revealElements.forEach(element => revealOnScroll.observe(element));
-        });
-
-        // --- 4. 홈서버 트래픽 요청 애니메이션 시뮬레이션 ---
-        const packetSimBtn = document.getElementById('packetSimBtn');
-        
-        // 경로 요소들
-        const paths = [
-            document.getElementById('path1'),
-            document.getElementById('path2'),
-            document.getElementById('path3'),
-            document.getElementById('path4')
-        ];
-
-        packetSimBtn.addEventListener('click', () => {
-            // 버튼 비활성화 (동시 다발 클릭 방지)
-            packetSimBtn.disabled = true;
-            packetSimBtn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
-            packetSimBtn.classList.add('bg-gray-400', 'dark:bg-slate-700', 'cursor-not-allowed');
-            packetSimBtn.innerHTML = '⚡ 트래픽 요청 분석 중...';
-
-            // 각 경로선에 packet-flow 클래스 동적 순차 투입
-            paths.forEach((path, idx) => {
-                setTimeout(() => {
-                    path.setAttribute('stroke', '#3b82f6'); // 파란색 패킷 흐름 활성화
-                    path.classList.add('packet-flow');
-                }, idx * 450); // 시간차 전이 효과
+        // Scroll Animation
+        const revealElements = document.querySelectorAll('.reveal');
+        const revealOnScroll = () => {
+            const windowHeight = window.innerHeight;
+            revealElements.forEach(el => {
+                if (el.getBoundingClientRect().top < windowHeight - 50) el.classList.add('active');
             });
+        };
+        window.addEventListener('scroll', revealOnScroll);
 
-            // 프록시 서버 노드 전위 연출
-            const proxyCircle = document.querySelector('#proxyNode circle');
-            setTimeout(() => {
-                proxyCircle.classList.add('packet-pulse');
-                proxyCircle.setAttribute('stroke-width', '5');
-            }, 600);
+        // Packet Simulation Logic (Curved Paths & Async/Await)
+        const packetSimBtn = document.getElementById('packetSimBtn');
+        const reqPath1 = document.getElementById('reqPath1');
+        const reqPath2 = document.getElementById('reqPath2');
+        const resPath1 = document.getElementById('resPath1');
+        const resPath2 = document.getElementById('resPath2');
+        const proxyCircle = document.querySelector('#proxyNode circle');
+        const clientBox = document.getElementById('clientBox');
+        const serverBox = document.getElementById('serverBox');
 
-            // 3.5초 뒤 시뮬레이션 복원
-            setTimeout(() => {
-                paths.forEach((path) => {
-                    path.setAttribute('stroke', document.documentElement.classList.contains('dark') ? '#475569' : '#cbd5e1');
-                    path.classList.remove('packet-flow');
-                });
-                proxyCircle.classList.remove('packet-pulse');
-                proxyCircle.setAttribute('stroke-width', '3');
+        const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
 
-                // 버튼 활성화 복원
-                packetSimBtn.disabled = false;
-                packetSimBtn.classList.remove('bg-gray-400', 'dark:bg-slate-700', 'cursor-not-allowed');
-                packetSimBtn.classList.add('bg-blue-600', 'dark:bg-blue-500', 'hover:bg-blue-700');
-                packetSimBtn.innerHTML = '⚡ 트래픽 요청 시뮬레이션';
-            }, 3500);
+        packetSimBtn.addEventListener('click', async () => {
+            packetSimBtn.disabled = true;
+            packetSimBtn.classList.replace('bg-blue-600', 'bg-gray-400');
+            packetSimBtn.innerHTML = '⚡ Client 요청 전송 중...';
+
+            // 1. Client -> Proxy (위쪽 곡선)
+            clientBox.classList.add('border-blue-500', 'shadow-[0_0_15px_rgba(59,130,246,0.5)]');
+            reqPath1.setAttribute('stroke', '#3b82f6');
+            reqPath1.classList.remove('opacity-40');
+            reqPath1.classList.add('packet-flow');
+            await sleep(800);
+
+            // 2. Proxy Processing
+            reqPath1.classList.remove('packet-flow');
+            reqPath1.setAttribute('stroke', 'currentColor');
+            reqPath1.classList.add('opacity-40');
+            proxyCircle.classList.add('packet-pulse');
+            proxyCircle.setAttribute('stroke-width', '5');
+            proxyCircle.setAttribute('stroke', '#3b82f6');
+            await sleep(500);
+
+            // 3. Proxy -> Server (위쪽 곡선)
+            proxyCircle.classList.remove('packet-pulse');
+            reqPath2.setAttribute('stroke', '#3b82f6');
+            reqPath2.classList.remove('opacity-40');
+            reqPath2.classList.add('packet-flow');
+            await sleep(800);
+
+            // 4. Server Processing
+            reqPath2.classList.remove('packet-flow');
+            reqPath2.setAttribute('stroke', 'currentColor');
+            reqPath2.classList.add('opacity-40');
+            serverBox.classList.add('border-emerald-500', 'shadow-[0_0_15px_rgba(16,185,129,0.5)]');
+            packetSimBtn.innerHTML = '⚡ Server 응답 중...';
+            await sleep(600);
+
+            // 5. Server -> Proxy (아래쪽 곡선)
+            resPath1.setAttribute('stroke', '#10b981'); // Emerald 색상으로 응답 표현
+            resPath1.classList.remove('opacity-40');
+            resPath1.classList.add('packet-flow');
+            await sleep(800);
+
+            // 6. Proxy Processing
+            resPath1.classList.remove('packet-flow');
+            resPath1.setAttribute('stroke', 'currentColor');
+            resPath1.classList.add('opacity-40');
+            proxyCircle.classList.add('packet-pulse');
+            proxyCircle.setAttribute('stroke', '#10b981');
+            await sleep(500);
+
+            // 7. Proxy -> Client (아래쪽 곡선)
+            proxyCircle.classList.remove('packet-pulse');
+            proxyCircle.setAttribute('stroke-width', '3');
+            proxyCircle.setAttribute('stroke', 'currentColor');
+            resPath2.setAttribute('stroke', '#10b981');
+            resPath2.classList.remove('opacity-40');
+            resPath2.classList.add('packet-flow');
+            await sleep(800);
+
+            // 8. Finished & Reset
+            resPath2.classList.remove('packet-flow');
+            resPath2.setAttribute('stroke', 'currentColor');
+            resPath2.classList.add('opacity-40');
+            clientBox.classList.remove('border-blue-500', 'shadow-[0_0_15px_rgba(59,130,246,0.5)]');
+            serverBox.classList.remove('border-emerald-500', 'shadow-[0_0_15px_rgba(16,185,129,0.5)]');
+
+            packetSimBtn.disabled = false;
+            packetSimBtn.classList.replace('bg-gray-400', 'bg-blue-600');
+            packetSimBtn.innerHTML = '트래픽 시뮬레이션 시작';
         });
     </script>
 </body>
