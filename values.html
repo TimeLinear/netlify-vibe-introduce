@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="ko" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>김경찬 | Values & Growth</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // 다크모드 상태 동기화 (깜빡임 방지)
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+    <style>
+        /* 스크롤 감지 이전 상태 */
+        .reveal {
+            opacity: 0;
+            transform: translateY(80px);
+            transition: opacity 1.2s cubic-bezier(0.16, 1, 0.3, 1), transform 1.2s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+
+        /* 스크롤 감지 후 상태 */
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* 커스텀 스크롤바 디자인 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 9999px;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #475569;
+        }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-800 dark:bg-slate-900 dark:text-slate-100 leading-relaxed font-sans pt-16 transition-colors duration-300">
+
+    <!-- 스크롤 진행률 상단 바 -->
+    <div id="scrollProgressBar" class="fixed top-0 left-0 h-1 bg-gradient-to-r from-blue-500 to-indigo-600 z-50 w-0 transition-all duration-100"></div>
+
+    <!-- 상단 고정 네비게이션 바 (MPA 통일, 현재 페이지 활성화) -->
+    <nav class="fixed top-0 left-0 right-0 bg-white/85 dark:bg-slate-900/85 backdrop-blur-md border-b border-gray-100 dark:border-slate-800 z-40 transition-all duration-300">
+        <div class="max-w-4xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="my_profile.html" class="text-xl font-bold text-gray-900 dark:text-white flex items-center gap-2 hover:text-blue-600 dark:hover:text-blue-400 transition">
+                <span class="text-blue-600 dark:text-blue-400">KC</span> Portfolio
+            </a>
+
+            <!-- 데스크탑 메뉴 (현재 페이지 '가치관' 활성화) -->
+            <div class="hidden md:flex items-center gap-6 text-sm font-medium">
+                <a href="my_profile.html" class="text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white transition pb-1">소개 (About)</a>
+                <a href="projects.html" class="text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white transition pb-1">프로젝트 (Projects)</a>
+                <a href="skills.html" class="text-gray-500 hover:text-gray-900 dark:text-slate-400 dark:hover:text-white transition pb-1">기술 & 인프라</a>
+                <a href="values.html" class="text-blue-600 dark:text-blue-400 border-b-2 border-blue-600 dark:border-blue-400 pb-1">가치관 (Values)</a>
+            </div>
+
+            <!-- 우측 액션 도구 -->
+            <div class="flex items-center gap-4">
+                <button id="themeToggleBtn" class="p-2 rounded-lg bg-gray-100 dark:bg-slate-800 text-gray-600 dark:text-slate-300 hover:bg-gray-200 dark:hover:bg-slate-700 transition" aria-label="테마 전환">
+                    <svg id="sunIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364-6.364l-.707.707M6.343 17.657l-.707.707m12.728 0l-.707-.707M6.343 6.343l-.707-.707M12 8a4 4 0 100 8 4 4 0 000-8z"></path>
+                    </svg>
+                    <svg id="moonIcon" class="w-5 h-5 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"></path>
+                    </svg>
+                </button>
+
+                <button id="menuBtn" class="md:hidden p-2 text-gray-600 dark:text-slate-300 hover:text-gray-900 dark:hover:text-white focus:outline-none" aria-label="메뉴 열기">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path id="menuIcon" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- 모바일 드롭다운 메뉴 -->
+        <div id="mobileMenu" class="hidden md:hidden bg-white dark:bg-slate-900 border-b border-gray-100 dark:border-slate-800 px-6 py-4 space-y-3 shadow-lg">
+            <a href="my_profile.html" class="block text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white">소개 (About)</a>
+            <a href="projects.html" class="block text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white">프로젝트 (Projects)</a>
+            <a href="skills.html" class="block text-sm font-semibold text-gray-600 dark:text-slate-400 hover:text-gray-900 dark:hover:text-white">기술 & 인프라</a>
+            <a href="values.html" class="block text-sm font-semibold text-blue-600 dark:text-blue-400">가치관 (Values)</a>
+        </div>
+    </nav>
+
+    <!-- MAIN CONTENT CONTAINER -->
+    <div class="max-w-4xl mx-auto p-6 md:p-12">
+        
+        <!-- Header -->
+        <header class="mb-12 border-b border-gray-200 dark:border-slate-800 pb-8 pt-8">
+            <h1 class="text-4xl font-extrabold text-gray-900 dark:text-white tracking-tight">Continuous Growth & Values</h1>
+            <p class="text-lg text-gray-600 dark:text-slate-300 mt-2">
+                "어제보다 한 걸음 더 나은 코드를 고안하고, 편안한 소통으로 협업에 기여합니다."
+            </p>
+        </header>
+
+        <!-- 핵심 기본기 & 가치관 섹션 -->
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 dark:border-blue-500 pl-4 text-gray-900 dark:text-white">Core Pillars</h2>
+            <div class="grid md:grid-cols-2 gap-6">
+                
+                <!-- 기본기 단련 카드 -->
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition">
+                    <h3 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-4 flex items-center gap-2">
+                        <span>🌱</span> 꾸준한 기본기 단련
+                    </h3>
+                    <ul class="space-y-4 text-sm text-gray-600 dark:text-slate-300">
+                        <li class="border-b border-gray-50 dark:border-slate-700/50 pb-3">
+                            <strong class="text-gray-900 dark:text-white block mb-1">💡 알고리즘 최적화 사고방식</strong>
+                            SW Expert Academy D2~D3 레벨의 다양한 알고리즘 구현 과제를 주도적으로 풀이하며 논리 구조와 연산 예외의 한계를 학습하고 있습니다. 알고리즘 역량 테스트 고득점을 지향하며 문제의 제약사항을 시간 복잡도와 연계해 해석합니다.
+                        </li>
+                        <li>
+                            <strong class="text-gray-900 dark:text-white block mb-1">🌍 글로벌 소통을 위한 기초</strong>
+                            외국과의 협업이 잦아지는 최근 상황을 인지하고, 실질적 문서 수용 능력 및 작문 역량과 실시간 의사소통 능력을 가다듬기 위해 관련 자격 시험(OPIC) 공부를 조금씩 하는 중 입니다.
+                        </li>
+                    </ul>
+                </div>
+
+                <!-- 소통과 열린 태도 카드 -->
+                <div class="bg-white dark:bg-slate-800 p-6 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm hover:shadow-md transition">
+                    <h3 class="font-bold text-lg text-blue-600 dark:text-blue-400 mb-4 flex items-center gap-2">
+                        <span>💬</span> 소통과 열린 태도
+                    </h3>
+                    <ul class="space-y-4 text-sm text-gray-600 dark:text-slate-300">
+                        <li class="border-b border-gray-50 dark:border-slate-700/50 pb-3">
+                            <strong class="text-gray-900 dark:text-white block mb-1">🛠 모듈화 사고와 가독성 우선</strong>
+                            나만 이해하는 화려한 한 줄의 코드 대신, 다른 동료들이 쉽게 이입하고 확장할 수 있는 명료한 모듈 단위 설계를 고민합니다. 코드 리뷰 시 피드백을 적극 경청하며 개선 방향성을 끊임없이 점검합니다.
+                        </li>
+                        <li>
+                            <strong class="text-gray-900 dark:text-white block mb-1">☕ 가벼운 커피챗과 집단지성</strong>
+                            딱딱한 격식에 막혀 소통의 병목이 생기는 것을 기피합니다. 사소한 모듈 충돌이나 로직 고민이 발생했을 때, 스스럼없이 커피 한 잔과 함께 편안하게 아이디어를 나누는 열린 문화를 사랑합니다.
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- 로드맵 타임라인 섹션 (도전 아이디어 - 인터랙티브 타임라인) -->
+        <section class="mb-16 reveal">
+            <h2 class="text-2xl font-bold mb-2 border-l-4 border-blue-600 dark:border-blue-500 pl-4 text-gray-900 dark:text-white">Future Career Roadmap</h2>
+            <p class="text-sm text-gray-500 dark:text-slate-400 mb-8">연도별 노드를 클릭하여 김경찬 개발자가 꿈꾸는 점진적이고 선명한 성장 과정을 시각적으로 확인해 보세요.</p>
+
+            <div class="bg-white dark:bg-slate-800 p-6 md:p-8 rounded-2xl border border-gray-100 dark:border-slate-700 shadow-sm">
+                
+                <!-- 타임라인 상단 클릭 바 -->
+                <div class="flex items-center justify-between relative mb-8 px-4 max-w-2xl mx-auto">
+                    <!-- 중앙 선 -->
+                    <div class="absolute top-1/2 left-0 right-0 h-1 bg-gray-200 dark:bg-slate-700 -translate-y-1/2 z-0"></div>
+                    <!-- 진행 상태 바 -->
+                    <div id="timelineProgressBar" class="absolute top-1/2 left-0 h-1 bg-blue-600 dark:bg-blue-500 -translate-y-1/2 z-0 transition-all duration-500" style="width: 0%;"></div>
+
+                    <!-- 마일스톤 노드들 -->
+                    <button class="timeline-node relative z-10 w-10 h-10 rounded-full bg-blue-600 text-white font-bold text-xs flex items-center justify-center border-4 border-white dark:border-slate-800 transition shadow-md focus:outline-none" data-index="0" data-year="2026">
+                        26
+                    </button>
+                    <button class="timeline-node relative z-10 w-10 h-10 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-500 dark:text-slate-400 font-bold text-xs flex items-center justify-center border-4 border-white dark:border-slate-800 transition shadow-md focus:outline-none" data-index="1" data-year="2027">
+                        27
+                    </button>
+                    <button class="timeline-node relative z-10 w-10 h-10 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-500 dark:text-slate-400 font-bold text-xs flex items-center justify-center border-4 border-white dark:border-slate-800 transition shadow-md focus:outline-none" data-index="2" data-year="2028">
+                        28
+                    </button>
+                    <button class="timeline-node relative z-10 w-10 h-10 rounded-full bg-gray-200 dark:bg-slate-700 text-gray-500 dark:text-slate-400 font-bold text-xs flex items-center justify-center border-4 border-white dark:border-slate-800 transition shadow-md focus:outline-none" data-index="3" data-year="2030">
+                        30
+                    </button>
+                </div>
+
+                <!-- 타임라인 디테일 카드 상세 렌더러 -->
+                <div id="timelineCard" class="bg-gray-50 dark:bg-slate-900/50 border border-gray-100 dark:border-slate-850 p-6 rounded-xl transition duration-500 transform translate-y-0 opacity-100">
+                    <div class="flex flex-wrap items-center justify-between mb-4 gap-2">
+                        <span id="cardYear" class="text-xs font-bold text-blue-600 dark:text-blue-400 uppercase tracking-widest bg-blue-100 dark:bg-blue-900/30 px-3 py-1 rounded-full">Present / 2026</span>
+                        <h3 id="cardTitle" class="text-lg font-bold text-gray-900 dark:text-white">탄탄한 기본 다지기</h3>
+                    </div>
+                    <p id="cardDesc" class="text-sm text-gray-600 dark:text-slate-300 leading-relaxed mb-4">
+                        SW 역량 테스트 A형을 합격하기 위해 알고리즘 공부를 매일 진행하고, B형 테스트에 도전하며 웹 및 AI 지식을 깊이 체득합니다.
+                    </p>
+                    <div class="grid grid-cols-2 gap-4 border-t border-gray-200/50 dark:border-slate-700/50 pt-4 text-xs">
+                        <div>
+                            <span class="font-bold text-gray-900 dark:text-white block mb-1">📌 핵심 액션 아이템</span>
+                            <span id="cardAction" class="text-gray-500 dark:text-slate-400">알고리즘 역량 검정(A, B형), 모던 포트폴리오 MPA 구축 완수, 에이전트 CLI 빌드</span>
+                        </div>
+                        <div>
+                            <span class="font-bold text-gray-900 dark:text-white block mb-1">🏷 키워드</span>
+                            <span id="cardKeywords" class="text-gray-500 dark:text-slate-400">Algorithm, Java, Spring Framework, DBMS 기초, OOP 원리</span>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="mt-20 border-t border-gray-200 dark:border-slate-800 pt-8 pb-12 text-center text-sm text-gray-500 dark:text-slate-400">
+            <p>© 2026 Kim Kyung-chan. All rights reserved.</p>
+        </footer>
+    </div>
+
+    <!-- 팝업 모달 (모든 페이지 공통) -->
+    <div id="popup" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-4 backdrop-blur-sm z-50">
+        <div class="bg-white dark:bg-slate-800 p-8 rounded-2xl shadow-2xl max-w-sm w-full transform transition-all border border-gray-100 dark:border-slate-700">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="text-2xl">☕</span>
+                <h3 class="text-xl font-bold text-gray-900 dark:text-white">가벼운 인사도 좋아요!</h3>
+            </div>
+            <p class="text-gray-600 dark:text-slate-300 mb-8 leading-relaxed text-sm">
+                개발 관련 고민, 팀 프로젝트 빌딩, 혹은 가벼운 커피챗 등 어떤 이야기든 환영합니다. 함께 재밌게 코딩할 수 있는 좋은 인연이 되었으면 좋겠습니다!<br><br>
+                <a href="mailto:timelinear36017@gmail.com" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline">timelinear36017@gmail.com</a> 이나 메타모스트<br><b>김경찬[구미_3반]</b>으로 편하게 말 걸어주세요.
+            </p>
+            <button id="closeBtn" class="w-full bg-gray-100 dark:bg-slate-700 text-gray-800 dark:text-slate-200 py-3 rounded-xl font-medium hover:bg-gray-200 dark:hover:bg-slate-600 transition">닫기</button>
+        </div>
+    </div>
+
+    <!-- JS Scripts -->
+    <script>
+        // --- 1. 테마 스위치 (다크/라이트모드) ---
+        const themeToggleBtn = document.getElementById('themeToggleBtn');
+        const sunIcon = document.getElementById('sunIcon');
+        const moonIcon = document.getElementById('moonIcon');
+
+        function updateThemeIcons() {
+            if (document.documentElement.classList.contains('dark')) {
+                sunIcon.classList.remove('hidden');
+                moonIcon.classList.add('hidden');
+            } else {
+                sunIcon.classList.add('hidden');
+                moonIcon.classList.remove('hidden');
+            }
+        }
+
+        updateThemeIcons();
+
+        themeToggleBtn.addEventListener('click', () => {
+            if (document.documentElement.classList.contains('dark')) {
+                document.documentElement.classList.remove('dark');
+                localStorage.setItem('theme', 'light');
+            } else {
+                document.documentElement.classList.add('dark');
+                localStorage.setItem('theme', 'dark');
+            }
+            updateThemeIcons();
+        });
+
+        // --- 2. 팝업 & 모바일 메뉴 제어 ---
+        const popup = document.getElementById('popup');
+        const closeBtn = document.getElementById('closeBtn');
+        const menuBtn = document.getElementById('menuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const menuIcon = document.getElementById('menuIcon');
+
+        popup.addEventListener('click', (e) => { if (e.target === popup) popup.classList.add('hidden'); });
+        closeBtn.addEventListener('click', () => popup.classList.add('hidden'));
+
+        menuBtn.addEventListener('click', () => {
+            mobileMenu.classList.toggle('hidden');
+            if (mobileMenu.classList.contains('hidden')) {
+                menuIcon.setAttribute('d', 'M4 6h16M4 12h16M4 18h16');
+            } else {
+                menuIcon.setAttribute('d', 'M6 18L18 6M6 6l12 12');
+            }
+        });
+
+        // --- 3. 스크롤 진행률 & 수면 위 애니메이션 ---
+        const scrollProgressBar = document.getElementById('scrollProgressBar');
+        
+        window.addEventListener('scroll', () => {
+            const scrollTop = window.scrollY || document.documentElement.scrollTop;
+            const scrollHeight = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrollPercent = (scrollTop / scrollHeight) * 100;
+            scrollProgressBar.style.width = scrollPercent + '%';
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const revealElements = document.querySelectorAll('.reveal');
+            const revealOnScroll = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, { rootMargin: '0px 0px -50px 0px', threshold: 0.1 });
+
+            revealElements.forEach(element => revealOnScroll.observe(element));
+        });
+
+        // --- 4. 인터랙티브 커리어 로드맵 타임라인 로직 ---
+        const timelineNodes = document.querySelectorAll('.timeline-node');
+        const timelineProgressBar = document.getElementById('timelineProgressBar');
+        
+        // 데이터 명세
+        const roadmapData = [
+            {
+                year: "Present / 2026",
+                title: "탄탄한 기본 다지기",
+                desc: "SW 역량 테스트 A형을 합격하기 위해 알고리즘 공부를 매일 진행하고, B형 테스트에 도전하며 웹 및 AI 지식을 깊이 체득합니다.",
+                action: "알고리즘 역량 검정(A, B형), 모던 포트폴리오 MPA 구축 완수, 에이전트 CLI 빌드",
+                keywords: "Algorithm, Java, Spring Framework, DBMS 기초, OOP 원리"
+            },
+            {
+                year: "Future / 2027",
+                title: "신입 백엔드 개발자 정착 & 사내 온보딩",
+                desc: "기본기가 탄탄한 신입 백엔드 개발자로 업계에 첫걸음을 내딛습니다. 회사 서비스의 도메인 파악과 레거시 코드 온보딩에 집중하며, 기본적인 기능 테스트 코드 작성 및 Git을 통한 원활한 팀 협업 프로세스 준수 방안을 체득합니다.",
+                action: "현업 서비스 도메인 완벽 숙지, 단위 테스트(JUnit) 작성률 확대, API 개선 과제 달성",
+                keywords: "Git Flow, Code Review, JUnit 5, Spring Boot, SQL Basics"
+            },
+            {
+                year: "Future / 2028",
+                title: "실무 비즈니스 로직 고도화 및 데이터 튜닝",
+                desc: "도메인 파악을 끝내고 복잡한 비즈니스 요건을 반영한 고품질 백엔드 모듈 개발을 전담합니다. 쿼리 병목이나 DB 인덱스 설계의 한계를 점검하며 쿼리 최적화 및 캐싱 시스템(Redis) 도입을 통해 점진적인 운영 성능 향상을 끌어냅니다.",
+                action: "느린 쿼리(Slow Query) 발견 및 튜닝, REST API 성능 최적화, 대용량 트랜잭션 예외 처리",
+                keywords: "JPA Optimization, Indexing, Redis, Message Queue, Logging"
+            },
+            {
+                year: "Future / 2030+",
+                title: "안정성 높은 인프라 지향 및 주니어 협업 시너지 리딩",
+                desc: "클라우드 서비스 가상화 인프라(Docker) 마이그레이션과 CI/CD 파이프라인 정착에 주도적으로 관여합니다. 팀 내 신입 주니어 팀원의 온보딩을 적극 돕고 도메인 주도 설계(DDD) 등 기술 노하우를 팀에 전파하는 든든한 중추 엔지니어가 됩니다.",
+                action: "CI/CD 자동화 배포 구축 주도, 사내 기술 포럼 발제, 서버 모니터링 환경 셋업",
+                keywords: "Docker, Kubernetes, CI/CD, DDD (Domain Driven), Cloud Infra"
+            }
+        ];
+
+        // 노드 클릭 이벤트 바인딩
+        timelineNodes.forEach((node, idx) => {
+            node.addEventListener('click', () => {
+                // 이전 액티브 노드 리셋
+                timelineNodes.forEach((n, nIdx) => {
+                    if (nIdx <= idx) {
+                        n.classList.remove('bg-gray-200', 'dark:bg-slate-700', 'text-gray-500', 'dark:text-slate-400');
+                        n.classList.add('bg-blue-600', 'text-white');
+                    } else {
+                        n.classList.remove('bg-blue-600', 'text-white');
+                        n.classList.add('bg-gray-200', 'dark:bg-slate-700', 'text-gray-500', 'dark:text-slate-400');
+                    }
+                });
+
+                // 진행 바 업데이트 (0%, 33.3%, 66.6%, 100%)
+                const progressWidth = (idx / (timelineNodes.length - 1)) * 100;
+                timelineProgressBar.style.width = progressWidth + '%';
+
+                // 디테일 카드 텍스트 교체 (페이드 아웃 후 인 애니메이션)
+                const timelineCard = document.getElementById('timelineCard');
+                timelineCard.style.opacity = '0';
+                timelineCard.style.transform = 'translateY(15px)';
+
+                setTimeout(() => {
+                    document.getElementById('cardYear').textContent = roadmapData[idx].year;
+                    document.getElementById('cardTitle').textContent = roadmapData[idx].title;
+                    document.getElementById('cardDesc').textContent = roadmapData[idx].desc;
+                    document.getElementById('cardAction').textContent = roadmapData[idx].action;
+                    document.getElementById('cardKeywords').textContent = roadmapData[idx].keywords;
+
+                    timelineCard.style.opacity = '1';
+                    timelineCard.style.transform = 'translateY(0)';
+                }, 300);
+            });
+        });
+    </script>
+</body>
+</html>
