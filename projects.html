@@ -152,7 +152,7 @@
                             <p class="font-semibold text-gray-900 dark:text-white">🚨 문제 배경:</p>
                             <p>프로젝트가 커질수록 전체 구문 트리를 한 번에 파싱하여 LLM 프롬프트에 실어 나르는 과정에서 API 토큰 비용이 폭증하고, 탐색 속도가 현저히 느려지는 오버헤드가 발생했습니다.</p>
                             <p class="font-semibold text-gray-900 dark:text-white">💡 해결 전략:</p>
-                            <p>전체 파일을 파싱하는 대신 <strong>의존성 변화가 일어난 노드(Incremental Parsing)</strong>만 선택적으로 순회하도록 로직을 재설계하고, 중요도가 낮은 보일러플레이트 노드는 AST 깊이(Depth) 제한 필터링을 걸어 프롬프트 토큰 양을 최대 <strong>72% 감소</strong>시켰습니다.</p>
+                            <p>전체 파일을 파싱하는 대신 <strong>의존성 변화가 일어난 노드(Incremental Parsing)</strong>만 선택적으로 순회하도록 로직을 재설계하고, 중요도가 낮은 보일러플레이트 노드는 AST 깊이(Depth) 제한 필터링을 걸어 프롬프트 토큰 양을 감소시키기 위해 시도 중입니다.</p>
                         </div>
                     </div>
                 </div>
@@ -238,7 +238,7 @@
                             <p class="font-semibold text-gray-900 dark:text-white">🚨 문제 배경:</p>
                             <p>서로 연계되는 기능들을 무작위 브랜치에서 분기해 개발하면서, 소스 코드 머지 시마다 300줄 이상의 대량 컨플릭트가 터져 팀원들의 작업물이 누락되고 불필요한 공수가 지속적으로 낭비되었습니다.</p>
                             <p class="font-semibold text-gray-900 dark:text-white">💡 해결 전략:</p>
-                            <p>Git Flow 전략을 단순화하여 <code>main - develop - feature/*</code>로 체계화하고, 기능 단위를 최대한 작고 기능 의존성이 없도록 수평적으로 설계했습니다. 매일 아침 간단한 스탠드업을 통해 충돌 우려 리소스를 사전 정의하여 후반기 컨플릭트 발생 빈도를 **90% 이상 절감**했습니다.</p>
+                            <p>Git Flow 전략을 단순화하여 <code>main - develop - feature/*</code>로 체계화하고, 기능 단위를 최대한 작고 기능 의존성이 없도록 수평적으로 설계했습니다. 매일 아침 간단한 스탠드업을 통해 충돌 우려 리소스를 사전 정의하여 후반기 컨플릭트 발생 빈도를 절감하려 시도 했습니다.</p>
                         </div>
                     </div>
                 </div>
