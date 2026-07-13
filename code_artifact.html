@@ -8,13 +8,28 @@
     <style>
         /* 부드러운 스크롤 적용 */
         html { scroll-behavior: smooth; }
+
+        /* 스크롤 감지 이전 상태 (숨김 & 아래에 위치) */
+        .reveal {
+            opacity: 0;
+            transform: translateY(50px);
+            transition: opacity 0.9s cubic-bezier(0.16, 1, 0.3, 1), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+            will-change: opacity, transform;
+        }
+
+        /* 스크롤 감지 후 상태 (등장) */
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
     </style>
 </head>
 <body class="bg-gray-50 text-gray-800 leading-relaxed font-sans">
     <div class="max-w-4xl mx-auto p-6 md:p-12">
         
+        <!-- Header (첫 화면은 자연스럽게 바로 보이도록 유지) -->
         <header class="mb-16 border-b pb-8 pt-8">
-            <h1 class="text-5xl font-extrabold text-gray-900 tracking-tight">김경찬</h1>
+            <h1 class="text-5xl font-extrabold text-gray-900 tracking-tight">김경찬(98년 생)</h1>
             <p class="text-2xl text-blue-600 font-semibold mt-3">Software Developer</p>
             <div class="mt-4">
                 <p class="text-gray-600 text-lg">
@@ -32,7 +47,8 @@
             <button id="contactBtn" class="mt-8 bg-blue-600 text-white px-8 py-3 rounded-full hover:bg-blue-700 transition shadow-lg font-medium">인사 나누기 👋</button>
         </header>
 
-        <section class="mb-16">
+        <!-- Summary (reveal 클래스 적용) -->
+        <section class="mb-16 reveal">
             <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 pl-4 text-gray-900">Professional Summary</h2>
             <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
                 <p class="text-gray-700">
@@ -41,7 +57,8 @@
             </div>
         </section>
 
-        <section class="mb-16">
+        <!-- Tech Stack & Infrastructure (reveal 클래스 적용) -->
+        <section class="mb-16 reveal">
             <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 pl-4 text-gray-900">Tech Stack & Infrastructure</h2>
             <div class="grid md:grid-cols-2 gap-6">
                 <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
@@ -72,7 +89,8 @@
             </div>
         </section>
 
-        <section class="mb-16">
+        <!-- Key Projects & Experience (reveal 클래스 적용) -->
+        <section class="mb-16 reveal">
             <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 pl-4 text-gray-900">Key Projects & Experience</h2>
             <div class="space-y-6">
                 
@@ -120,7 +138,8 @@
             </div>
         </section>
 
-        <section>
+        <!-- Continuous Growth & Values (reveal 클래스 적용) -->
+        <section class="reveal">
             <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 pl-4 text-gray-900">Continuous Growth & Values</h2>
             <p class="text-sm text-gray-600 mb-6">"어제보다 나은 코드를 작성하고, 함께 일하고 싶은 편안한 동료가 되기 위해 매일 노력합니다."</p>
             <div class="grid md:grid-cols-2 gap-4">
@@ -149,6 +168,7 @@
         </footer>
     </div>
 
+    <!-- 팝업 모달 -->
     <div id="popup" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-4 backdrop-blur-sm z-50">
         <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-sm w-full transform transition-all">
             <div class="flex items-center gap-3 mb-4">
@@ -157,14 +177,14 @@
             </div>
             <p class="text-gray-600 mb-8 leading-relaxed text-sm">
                 개발 관련 고민, 팀 프로젝트 빌딩, 혹은 가벼운 커피챗 등 어떤 이야기든 환영합니다. 함께 재밌게 코딩할 수 있는 좋은 인연이 되었으면 좋겠습니다!<br><br>
-                <a href="mailto:timelinear36017@gmail.com" class="text-blue-600 font-semibold hover:underline">timelinear36017@gmail.com</a> 으로 편하게 말 걸어주세요.
+                <a href="mailto:timelinear36017@gmail.com" class="text-blue-600 font-semibold hover:underline">timelinear36017@gmail.com</a> 이나 메타모스트<br><b>김경찬[구미_3반]</b>으로 편하게 말 걸어주세요.
             </p>
             <button id="closeBtn" class="w-full bg-gray-100 text-gray-800 py-3 rounded-xl font-medium hover:bg-gray-200 transition">닫기</button>
         </div>
     </div>
 
     <script>
-        // Vanilla JS Interaction
+        // Vanilla JS Interaction (팝업)
         const contactBtn = document.getElementById('contactBtn');
         const popup = document.getElementById('popup');
         const closeBtn = document.getElementById('closeBtn');
@@ -182,6 +202,31 @@
 
         closeBtn.addEventListener('click', () => {
             popup.classList.add('hidden');
+        });
+
+        // --- 스크롤 감지 수면 위 애니메이션 (Scroll Reveal) 추가 ---
+        document.addEventListener('DOMContentLoaded', () => {
+            const revealElements = document.querySelectorAll('.reveal');
+
+            const observerOptions = {
+                root: null, // 뷰포트 기준
+                rootMargin: '0px 0px -80px 0px', // 화면 하단에서 약간 미리 반응하도록 오프셋 부여
+                threshold: 0.1 // 요소가 10% 이상 보일 때 작동
+            };
+
+            const revealOnScroll = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('active');
+                        // 한 번 등장하면 다시 사라지지 않도록 관찰 해제 (포트폴리오의 자연스러운 스크롤 목적)
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, observerOptions);
+
+            revealElements.forEach(element => {
+                revealOnScroll.observe(element);
+            });
         });
     </script>
 </body>
