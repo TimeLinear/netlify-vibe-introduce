@@ -5,120 +5,181 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>김경찬 | Software Developer</title>
     <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* 부드러운 스크롤 적용 */
+        html { scroll-behavior: smooth; }
+    </style>
 </head>
-<body class="bg-gray-50 text-gray-800">
+<body class="bg-gray-50 text-gray-800 leading-relaxed font-sans">
     <div class="max-w-4xl mx-auto p-6 md:p-12">
-        <!-- Header -->
-        <header class="mb-12 border-b pb-6">
-            <h1 class="text-4xl font-bold text-gray-900">김경찬</h1>
-            <p class="text-xl text-blue-600 font-medium mt-2">Software Developer</p>
-            <div class="flex flex-wrap gap-4 mt-4 text-sm text-gray-600">
-                <a href="mailto:timelinear36017@gmail.com" class="hover:text-blue-600">📧 timelinear36017@gmail.com</a>
-                <a href="https://github.com/TimeLinear/ai-coding-agent.git" class="hover:text-blue-600">💻 GitHub</a>
-                <a href="https://velog.io/@tlinear36017/posts" class="hover:text-blue-600">📝 Blog</a>
+        
+        <header class="mb-16 border-b pb-8 pt-8">
+            <h1 class="text-5xl font-extrabold text-gray-900 tracking-tight">김경찬</h1>
+            <p class="text-2xl text-blue-600 font-semibold mt-3">Software Developer</p>
+            <div class="mt-4">
+                <p class="text-gray-600 text-lg">
+                    "프레임워크의 사용을 넘어, 시스템의 동작 원리를 탐구하는 개발자"
+                </p>
+                <p class="text-blue-500 font-medium mt-3 text-sm flex items-center gap-1">
+                    ☕ 커피챗과 가벼운 기술 스몰토크를 언제나 환영합니다!
+                </p>
             </div>
-            <!-- 인터랙션 버튼 추가 -->
-            <button id="contactBtn" class="mt-6 bg-blue-600 text-white px-6 py-2 rounded-full hover:bg-blue-700 transition shadow-md">협업 문의하기</button>
+            <div class="flex flex-wrap gap-4 mt-6 text-sm text-gray-600">
+                <a href="mailto:timelinear36017@gmail.com" class="hover:text-blue-600 transition flex items-center gap-1">📧 timelinear36017@gmail.com</a>
+                <a href="https://github.com/TimeLinear/ai-coding-agent" target="_blank" class="hover:text-blue-600 transition flex items-center gap-1">💻 GitHub</a>
+                <a href="https://velog.io/@tlinear36017/posts" target="_blank" class="hover:text-blue-600 transition flex items-center gap-1">📝 Blog</a>
+            </div>
+            <button id="contactBtn" class="mt-8 bg-blue-600 text-white px-8 py-3 rounded-full hover:bg-blue-700 transition shadow-lg font-medium">인사 나누기 👋</button>
         </header>
 
-        <!-- Summary -->
-        <section class="mb-12">
-            <h2 class="text-2xl font-semibold mb-4 border-l-4 border-blue-600 pl-4">Professional Summary</h2>
-            <p class="leading-relaxed text-gray-700">
-                호기심을 바탕으로 기술의 이면을 탐구하고, 코드를 통해 세상을 편리하게 만드는 가치를 창출하는 개발자입니다. 
-                Java와 Spring Framework를 기반으로 효율적인 로직을 구현하는 데 강점이 있으며, 지속 가능한 코드와 협업 문화를 중요하게 생각합니다. 
-                최신 기술 스택을 빠르게 습득하고 실제 문제 해결에 적용하는 과정을 즐깁니다.
-            </p>
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 pl-4 text-gray-900">Professional Summary</h2>
+            <div class="bg-white p-8 rounded-xl shadow-sm border border-gray-100">
+                <p class="text-gray-700">
+                    호기심을 바탕으로 기술의 이면을 탐구하고, 코드를 통해 세상을 편리하게 만드는 가치를 창출합니다. Java와 Spring Framework를 기반으로 효율적인 로직을 구현하는 데 강점이 있으며, 최근에는 C, C#을 거쳐 다양한 언어적 패러다임을 흡수하고 있습니다.
+                </p>
+            </div>
         </section>
 
-        <!-- Tech Stack -->
-        <section class="mb-12">
-            <h2 class="text-2xl font-semibold mb-4 border-l-4 border-blue-600 pl-4">Tech Stack</h2>
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 pl-4 text-gray-900">Tech Stack & Infrastructure</h2>
             <div class="grid md:grid-cols-2 gap-6">
-                <div class="bg-white p-6 rounded-lg shadow-sm border">
-                    <h3 class="font-bold mb-2 text-blue-600">Languages / Frameworks</h3>
-                    <ul class="space-y-1 text-sm">
-                        <li><span class="font-semibold">High:</span> Java, Spring Framework</li>
-                        <li><span class="font-semibold">Mid:</span> React, SQL</li>
-                        <li><span class="font-semibold">Low:</span> Node.js, Python</li>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <h3 class="font-bold mb-4 text-blue-600 flex items-center gap-2">🛠 Languages & Frameworks</h3>
+                    <ul class="space-y-3 text-sm text-gray-700">
+                        <li class="flex items-start gap-2">
+                            <span class="font-bold min-w-[60px]">Core:</span> 
+                            <span>Java, Spring Framework, C, C#</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="font-bold min-w-[60px]">Sub:</span> 
+                            <span>React, SQL, Python, Node.js</span>
+                        </li>
+                        <li class="flex items-start gap-2">
+                            <span class="font-bold min-w-[60px]">Exploring:</span> 
+                            <span class="bg-blue-50 text-blue-700 px-2 py-0.5 rounded text-xs font-semibold">Rust</span>
+                        </li>
                     </ul>
                 </div>
-                <div class="bg-white p-6 rounded-lg shadow-sm border">
-                    <h3 class="font-bold mb-2 text-blue-600">Tools / Cloud</h3>
-                    <p class="text-sm">Git, GitHub</p>
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <h3 class="font-bold mb-4 text-blue-600 flex items-center gap-2">☁️ Tools & Architecture</h3>
+                    <ul class="space-y-2 text-sm text-gray-700 list-disc list-inside">
+                        <li>Git, GitHub (버전 관리 및 협업)</li>
+                        <li>Docker</li>
+                        <li><strong>Home Server 운영:</strong> 포트 포워딩, SSL 인증서 발급, Custom Domain(FreeDNS), Tailscale 네트워크 구성 등 인프라 구축 경험</li>
+                    </ul>
                 </div>
             </div>
         </section>
 
-        <!-- Projects -->
-        <section class="mb-12">
-            <h2 class="text-2xl font-semibold mb-4 border-l-4 border-blue-600 pl-4">Key Projects</h2>
-            <div class="bg-white p-6 rounded-lg shadow-sm border">
-                <h3 class="text-xl font-bold">🤖 개인형 코딩 에이전트 프로젝트</h3>
-                <p class="text-sm text-gray-500 mb-4">2026.06.19 ~ 진행 중</p>
-                <div class="mb-4 text-sm">
-                    <span class="font-semibold">주요 기술:</span> Python, Gemini API, GitPython, Tree-sitter
+        <section class="mb-16">
+            <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 pl-4 text-gray-900">Key Projects & Experience</h2>
+            <div class="space-y-6">
+                
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <h3 class="text-xl font-bold text-gray-900">💾 Rust 기반 커스텀 스토리지 엔진 (DBMS) 개발</h3>
+                    <p class="text-sm text-blue-600 font-medium mb-4 mt-1">개인 프로젝트 | 2025.12 ~ 진행 중</p>
+                    <p class="text-gray-700 mb-4 text-sm">
+                        데이터베이스 시스템의 내부 동작 원리를 이해하기 위해 시작한 밑바닥부터 만드는 DBMS 구축 프로젝트.
+                    </p>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 text-sm">
+                        <li>Rust를 활용한 기본적인 Key-Value 스토어 아키텍처 설계 및 구현</li>
+                        <li>데이터베이스 디스크 파티셔닝 전략 및 메모리 관리 로직 기획</li>
+                        <li>향후 Indexing 및 SQL 쿼리 지원 기능 확장 예정</li>
+                    </ul>
                 </div>
-                <p class="text-gray-700 mb-4">개발 생산성 향상을 위한 개인 맞춤형 코딩 보조 에이전트 개발.</p>
-                <ul class="list-disc list-inside space-y-2 text-gray-700 text-sm">
-                    <li>LLM을 활용한 코드 생성, 분석 및 리팩토링 기능을 수행하는 에이전트 구조 설계</li>
-                    <li>Tree-sitter를 활용한 소스 코드 AST 파싱 및 병목 현상 탐지 로직 개발</li>
-                    <li>.env 대신 Windows 자격 증명 관리자(Keyring)를 통한 API 키 로드 보안 처리</li>
-                    <li>지속적인 코드 커밋과 리뷰 자동화로 유지보수가 용이한 모듈형 구조 설계</li>
-                </ul>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <h3 class="text-xl font-bold text-gray-900">👥 4인 웹 클론 코딩 프로젝트</h3>
+                    <p class="text-sm text-blue-600 font-medium mb-4 mt-1">팀 프로젝트 | 2026.03</p>
+                    <p class="text-gray-700 mb-4 text-sm">
+                        팀원들과 협력하여 프로젝트의 방향성을 설정하고 협업 프로세스를 조율하여 배포까지 마친 완성품 도출
+                    </p>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 text-sm">
+                        <li>기능 명세서(Functional Specifications) 작성 및 요구사항 구체화</li>
+                        <li>팀원 간의 원활한 소통을 이끌며 개발 태스크 우선순위 배분 및 일정 산출</li>
+                        <li>프로젝트 구조화, 컴포넌트 기반 기획 및 모듈형 코드 분석 주도</li>
+                    </ul>
+                </div>
+
+                <div class="bg-white p-6 rounded-xl shadow-sm border border-gray-100 hover:shadow-md transition">
+                    <h3 class="text-xl font-bold text-gray-900">🤖 개인형 코딩 에이전트 프로젝트</h3>
+                    <p class="text-sm text-blue-600 font-medium mb-4 mt-1">개인 프로젝트 | 2026.06.19 ~ 진행 중</p>
+                    <div class="mb-3 text-sm flex gap-2">
+                        <span class="bg-gray-100 px-2 py-1 rounded text-gray-600 text-xs">Python</span>
+                        <span class="bg-gray-100 px-2 py-1 rounded text-gray-600 text-xs">Gemini API</span>
+                        <span class="bg-gray-100 px-2 py-1 rounded text-gray-600 text-xs">Tree-sitter</span>
+                    </div>
+                    <ul class="list-disc list-inside space-y-2 text-gray-700 text-sm">
+                        <li>LLM을 활용한 코드 생성, 분석 및 리팩토링 기능을 수행하는 에이전트 구조 설계</li>
+                        <li>Tree-sitter를 활용한 소스 코드 AST 파싱 및 병목 현상 탐지 로직 개발</li>
+                        <li>Windows 자격 증명 관리자(Keyring)를 통한 API 키 로드 보안 처리</li>
+                    </ul>
+                </div>
+
             </div>
         </section>
 
-        <!-- Certifications -->
-        <section class="mb-12">
-            <h2 class="text-2xl font-semibold mb-4 border-l-4 border-blue-600 pl-4">Certifications</h2>
-            <ul class="list-disc list-inside text-gray-700">
-                <li>정보처리기사</li>
-                <li>SQLD (SQL 개발자)</li>
-            </ul>
-        </section>
-
-        <!-- Vision -->
         <section>
-            <h2 class="text-2xl font-semibold mb-4 border-l-4 border-blue-600 pl-4">Vision & Values</h2>
-            <div class="grid md:grid-cols-3 gap-4">
-                <div class="p-4 bg-blue-50 rounded text-center">
-                    <h4 class="font-bold mb-1">지속 가능성</h4>
-                    <p class="text-xs text-gray-600">꾸준한 학습과 커밋</p>
+            <h2 class="text-2xl font-bold mb-6 border-l-4 border-blue-600 pl-4 text-gray-900">Continuous Growth & Values</h2>
+            <p class="text-sm text-gray-600 mb-6">"어제보다 나은 코드를 작성하고, 함께 일하고 싶은 편안한 동료가 되기 위해 매일 노력합니다."</p>
+            <div class="grid md:grid-cols-2 gap-4">
+                
+                <div class="p-6 bg-blue-50/50 border border-blue-100 rounded-xl">
+                    <h4 class="font-bold mb-3 text-blue-800 flex items-center gap-2">🌱 꾸준한 기본기 단련</h4>
+                    <ul class="text-sm text-gray-700 space-y-2">
+                        <li><strong>알고리즘:</strong> SW Expert Academy D2, D3 레벨 문제를 꾸준히 해결하며 문제 해결 능력과 논리력 단련 (SSAFY 역량 테스트 대비)</li>
+                        <li><strong>글로벌 소통:</strong> 영어 문서 리딩 및 기술 소통 역량 강화를 위해 IELTS (목표 Band 6.0) 작문 패턴 및 실용 영문법 지속 학습</li>
+                    </ul>
                 </div>
-                <div class="p-4 bg-blue-50 rounded text-center">
-                    <h4 class="font-bold mb-1">열린 태도</h4>
-                    <p class="text-xs text-gray-600">코드 리뷰와 경청</p>
+
+                <div class="p-6 bg-blue-50/50 border border-blue-100 rounded-xl">
+                    <h4 class="font-bold mb-3 text-blue-800 flex items-center gap-2">💬 소통과 열린 태도</h4>
+                    <ul class="text-sm text-gray-700 space-y-2">
+                        <li><strong>모듈화 사고:</strong> 팀원이 읽기 편하고 유지보수가 용이한 코드를 작성하기 위해 늘 고민합니다.</li>
+                        <li><strong>언제든 대화 환영:</strong> 딱딱한 회의보다 가벼운 커피챗과 아이디어 공유를 좋아합니다. 막히는 부분이 있다면 언제든 편하게 다가와 주세요!</li>
+                    </ul>
                 </div>
-                <div class="p-4 bg-blue-50 rounded text-center">
-                    <h4 class="font-bold mb-1">협업과 공유</h4>
-                    <p class="text-xs text-gray-600">함께 성장하는 문화</p>
-                </div>
+
             </div>
         </section>
+        
+        <footer class="mt-20 border-t pt-8 pb-12 text-center text-sm text-gray-500">
+            <p>© 2026 Kim Kyung-chan. All rights reserved.</p>
+        </footer>
     </div>
 
-    <!-- 팝업 모달 추가 -->
-    <div id="popup" class="fixed inset-0 bg-black bg-opacity-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white p-8 rounded-lg shadow-xl max-w-sm w-full">
-            <h3 class="text-lg font-bold mb-4">문의 안내</h3>
-            <p class="text-sm mb-6 text-gray-600">timelinear36017@gmail.com으로 언제든 메일 주세요!</p>
-            <button id="closeBtn" class="w-full bg-blue-600 text-white py-2 rounded hover:bg-blue-700">확인</button>
+    <div id="popup" class="fixed inset-0 bg-black/60 hidden flex items-center justify-center p-4 backdrop-blur-sm z-50">
+        <div class="bg-white p-8 rounded-2xl shadow-2xl max-w-sm w-full transform transition-all">
+            <div class="flex items-center gap-3 mb-4">
+                <span class="text-2xl">☕</span>
+                <h3 class="text-xl font-bold text-gray-900">가벼운 인사도 좋아요!</h3>
+            </div>
+            <p class="text-gray-600 mb-8 leading-relaxed text-sm">
+                개발 관련 고민, 팀 프로젝트 빌딩, 혹은 가벼운 커피챗 등 어떤 이야기든 환영합니다. 함께 재밌게 코딩할 수 있는 좋은 인연이 되었으면 좋겠습니다!<br><br>
+                <a href="mailto:timelinear36017@gmail.com" class="text-blue-600 font-semibold hover:underline">timelinear36017@gmail.com</a> 으로 편하게 말 걸어주세요.
+            </p>
+            <button id="closeBtn" class="w-full bg-gray-100 text-gray-800 py-3 rounded-xl font-medium hover:bg-gray-200 transition">닫기</button>
         </div>
     </div>
 
     <script>
-        // 자바스크립트 상호작용
+        // Vanilla JS Interaction
         const contactBtn = document.getElementById('contactBtn');
         const popup = document.getElementById('popup');
         const closeBtn = document.getElementById('closeBtn');
 
-        // 버튼 클릭 시 팝업 열기
         contactBtn.addEventListener('click', () => {
             popup.classList.remove('hidden');
         });
 
-        // 닫기 버튼 클릭 시 팝업 숨기기
+        // 배경 클릭 시 팝업 닫기
+        popup.addEventListener('click', (e) => {
+            if (e.target === popup) {
+                popup.classList.add('hidden');
+            }
+        });
+
         closeBtn.addEventListener('click', () => {
             popup.classList.add('hidden');
         });
