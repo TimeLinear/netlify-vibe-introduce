@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>김경찬 | Portfolio Entry</title>
+    
+    <!-- 즉각적인 페이지 전환을 위한 HTML Meta 리다이렉트 (0초 설정) -->
+    <meta http-equiv="refresh" content="0; url=my_profile.html">
+    
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        // 상위 시스템 테마 감지하여 스플래시 배경 동기화
+        if (localStorage.getItem('theme') === 'dark' || (!('theme' in localStorage) && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
+            document.documentElement.classList.add('dark');
+        } else {
+            document.documentElement.classList.remove('dark');
+        }
+    </script>
+</head>
+<body class="bg-gray-50 text-gray-800 dark:bg-slate-900 dark:text-slate-100 flex items-center justify-center min-h-screen transition-colors duration-300">
+
+    <!-- 미니멀한 로딩 스플래시 화면 -->
+    <div class="text-center p-6 max-w-sm">
+        <!-- 파란색 회전 스피너 애니메이션 -->
+        <div class="inline-block w-12 h-12 border-4 border-blue-600/20 border-t-blue-600 rounded-full animate-spin mb-4" role="status"></div>
+        
+        <h1 class="text-xl font-bold text-gray-900 dark:text-white mb-2">Portfolio Redirecting</h1>
+        <p class="text-sm text-gray-500 dark:text-slate-400">
+            김경찬 개발자의 포트폴리오 공간으로 이동하고 있습니다.
+        </p>
+        <p class="text-xs text-gray-400 dark:text-slate-500 mt-6">
+            화면이 멈춰있다면 <a href="my_profile.html" class="text-blue-600 dark:text-blue-400 hover:underline font-semibold">여기</a>를 눌러 직접 이동해 주세요.
+        </p>
+    </div>
+
+    <script>
+        // 브라우저 캐시 및 차단을 고려한 2중 자바스크립트 즉시 이동 장치
+        window.location.replace("my_profile.html");
+    </script>
+</body>
+</html>
